@@ -1,0 +1,8 @@
+- C++ only. No Python unless there is no other way.
+- Keep code and docs as short as possible.
+- `robot/` comes from the CAD. Don't hand-edit geometry, masses or frames. Servo guesses are the `servo` and `pair` defaults in `arm.xml`.
+- Metres and radians in code. X forward, Z up, Z = 0 is the table. All joints at 0: arm straight out, level.
+- Order: base, shoulder, elbow, forearm, wrist, tool, gripper. Positive: left, up, up, roll, up, roll, open.
+- PCA channels: base 3, shoulder 4+5, elbow 6+7, forearm 8, wrist 9, tool 10, gripper 11. Pairs are mirrored.
+- The servos give no position feedback.
+- Run `check` before every commit.

@@ -1,5 +1,24 @@
 # RoboArmAdventures
 
+## Simulation
+
+Needs CMake, a C++20 compiler and, on Linux, the X11 and OpenGL dev packages.
+
+```
+cmake -B build
+cmake --build build --config Release
+```
+
+| Run (from `build/`) | |
+|---|---|
+| `pick` | the arm moves a block |
+| `check` | tests |
+| `bin/simulate ../robot/scene.xml` | sliders for every joint |
+
+`robot/arm.xml` is for MuJoCo, `robot/arm.urdf` for everything else. New code implements or uses `Robot` in `src/robot.h`.
+
+The sketches below are from the first arm, with other channels.
+
 MG90S robot arm: Arduino Nano + PCA9685 servo board.
 
 ## Setup (once)

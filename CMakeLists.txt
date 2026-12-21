@@ -1,0 +1,23 @@
+cmake_minimum_required(VERSION 3.24)
+project(roboarm CXX C)
+set(CMAKE_CXX_STANDARD 20)
+if(NOT CMAKE_BUILD_TYPE)
+  set(CMAKE_BUILD_TYPE Release)
+endif()
+
+include(FetchContent)
+set(MUJOCO_BUILD_EXAMPLES OFF)
+set(MUJOCO_BUILD_TESTS OFF)
+set(MUJOCO_TEST_PYTHON_UTIL OFF)
+FetchContent_Declare(mujoco GIT_REPOSITORY https://github.com/google-deepmind/mujoco GIT_TAG 4.2.0 GIT_SHALLOW ON)
+FetchContent_MakeAvailable(mujoco)
+
+add_compile_definitions(ROBOT_DIR="${CMAKE_SOURCE_DIR}/robot/")
+add_executable(pick src/main.cpp)
+target_link_libraries(pick mujoco glfw)
+
+enable_testing()
+add_executable(check test/check.cpp)
+target_include_directories(check PRIVATE src)
+target_link_libraries(check mujoco)
+add_test(NAME check COMMAND check)
