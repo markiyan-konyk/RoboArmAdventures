@@ -30,7 +30,8 @@ class Arm {
   const double* body(const char* name) const;
   void place(const char* body, double x, double y, double yaw = 0);  // puts a simulated thing on the table
 
-  Joints q = kHome;  // the last command
+  Joints q = kHome;               // the last command
+  std::array<bool, 7> broken{};  // joints that ignore commands from now on
   mjModel* model;
   mjData* data;
   std::unique_ptr<View> view;

@@ -66,13 +66,19 @@ Arm::~Arm() {
 void Arm::park() {
   if (!nano_ || parking_) return;
   parking_ = true;
+  broken = {};
   move(kHome, 2);
   nano_->off();
 }
 
 void Arm::step(const Joints& goal) {
-  for (size_t j = 0; j < q.size(); j++) data->ctrl[j] = q[j] = std::clamp(goal[j], kLowest[j], kHighest[j]);
-  if (nano_) nano_->send(q);
+  Joints sent;
+  for (size_t j = 0; j < q.size(); j++) {
+    q[j] = std::clamp(goal[j], kLowest[j], kHighest[j]);
+    if (!broken[j]) data->ctrl[j] = q[j];
+    sent[j] = data->ctrl[j];
+  }
+  if (nano_) nano_->send(sent);
   const double end = data->time + kTick - model->opt.timestep / 2;
   while (data->time < end) mj_step(model, data);
   if (view) view->draw(data, marks, caption);

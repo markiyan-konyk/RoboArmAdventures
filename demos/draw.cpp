@@ -18,7 +18,7 @@ constexpr double kPen = 0.025;    // how far the pen sticks out of the fingers
 constexpr double kLift = 0.006;
 constexpr double kSpeed = 0.045;  // metres a second
 constexpr double kReach = 0.117;  // how far out the pen gets when lifted
-constexpr double kWidth = 0.13, kHeight = 0.054;
+constexpr double kWidth = 0.13, kHeight = 0.05;
 
 std::vector<Stroke> write(const std::string& word) {
   std::vector<Stroke> all;

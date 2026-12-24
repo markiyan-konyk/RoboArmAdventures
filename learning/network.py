@@ -49,3 +49,11 @@ def save(network, path, extra=()):
             np.concatenate([w.ravel(), b]).astype("<f4").tofile(file)
         np.array([len(extra)], "<i4").tofile(file)
         np.array(extra, "<f4").tofile(file)
+
+
+def save_recurrent(first, cell, last, path):
+    """Writes a linear layer, a GRU cell and another linear layer."""
+    with open(path, "wb") as file:
+        np.array([first.in_features, cell.hidden_size, last.out_features], "<i4").tofile(file)
+        for x in (first.weight, first.bias, cell.weight_ih, cell.bias_ih, cell.weight_hh, cell.bias_hh, last.weight, last.bias):
+            x.detach().numpy().astype("<f4").tofile(file)
