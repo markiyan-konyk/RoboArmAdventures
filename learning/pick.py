@@ -24,8 +24,9 @@ SPEED = np.array([0.08] * 6 + [0.12])   # radians per decision
 class Pick:
     seen, everything, actions = 32, 60, 7
 
-    def __init__(self, count, seed=0, chaos=1.0):
-        self.count, self.rng, self.chaos, self.progress = count, np.random.default_rng(seed), chaos, 1.0
+    def __init__(self, count, seed=0, chaos=1.0, ramp=0.35):
+        """The faults grow to `chaos` over the first part of the training, `ramp`."""
+        self.count, self.rng, self.chaos, self.ramp, self.progress = count, np.random.default_rng(seed), chaos, ramp, 1.0
         self.model = load("pick.xml")
         self.scratch = mujoco.MjData(self.model)
         self.kinematics = Kinematics(self.model)
@@ -60,7 +61,7 @@ class Pick:
 
     def restart(self, who):
         """A new cube, and a new arm that is wrong in new ways."""
-        n, chaos = len(who), self.chaos * min(1, 0.3 + 2 * self.progress)
+        n, chaos = len(who), self.chaos * (1 if self.progress >= self.ramp else 0.3 + 0.7 * self.progress / self.ramp)
         around = lambda spread, *shape: np.exp(self.uniform(-1, 1, *shape) * math.log(1 + spread * chaos))
         self.offset[who] = np.clip(self.rng.normal(0, 1.2, (n, 7)), -2.5, 2.5) * np.radians(1) * chaos
         self.lag[who] = self.rng.integers(0, 3, n)
@@ -187,7 +188,7 @@ def main():
     options = options.parse_args()
 
     torch.manual_seed(0)
-    env = Pick(options.arms)
+    env = Pick(options.arms, ramp=0 if options.start else 0.35)
     agent = ppo.Agent(env.seen, env.everything, env.actions)
     if options.start:
         agent.load_state_dict(torch.load(options.start))
@@ -204,7 +205,7 @@ def main():
             print(f"{seconds / 60:5.1f} min  {step / 1e6:5.1f}M steps  reward {np.mean(history[-25:]):.3f}  lifted {lifted:.1%}  brought home {home:.1%}", flush=True)
             save()
 
-    ppo.train(env, agent, options.minutes, report)
+    ppo.train(env, agent, options.minutes, report, rate=2e-4 if options.start else 1e-3)
     save()
 
 

@@ -122,12 +122,13 @@ void Arm::wait(const std::string& message) {
   std::getline(std::cin, line);
 }
 
-void Arm::film(double x, double z, double distance, double angle) {
+void Arm::film(double x, double z, double distance, double angle, double tilt) {
   if (!view) return;
   view->camera.lookat[0] = x;
   view->camera.lookat[2] = z;
   view->camera.distance = distance;
   view->camera.azimuth = angle;
+  view->camera.elevation = tilt;
 }
 
 const double* Arm::site(const std::string& name) const { return data->site_xpos + 3 * mj_name2id(model, mjOBJ_SITE, name.c_str()); }

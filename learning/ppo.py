@@ -23,8 +23,8 @@ class Agent(nn.Module):
         return self.critic(everything).squeeze(-1)
 
 
-def train(env, agent, minutes, report, horizon=16, epochs=3, batches=4, gamma=0.97, trace=0.95, clip=0.2, target_kl=0.012):
-    optimiser = torch.optim.Adam(agent.parameters(), lr=1e-3)
+def train(env, agent, minutes, report, horizon=16, epochs=3, batches=4, gamma=0.97, trace=0.95, clip=0.2, target_kl=0.012, rate=1e-3):
+    optimiser = torch.optim.Adam(agent.parameters(), lr=rate)
     seen, everything = env.reset()
     start, step = time.time(), 0
     while time.time() - start < 60 * minutes:

@@ -26,7 +26,7 @@ class Arm {
   void hold(double seconds) { move(q, seconds); }
   void wait(const std::string& message);  // for Enter. Skipped without --real
 
-  void film(double x, double z, double distance, double angle);  // where the window looks from
+  void film(double x, double z, double distance, double angle, double tilt = -22);  // where the window looks from
 
   bool real() const { return nano_ != nullptr; }
   Nano& nano() { return *nano_; }

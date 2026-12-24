@@ -8,7 +8,7 @@ The arm reaches a point in the picture even when parts of it don't work. It isn'
 build/touch
 ```
 
-The hand goes to the red ball. Keys **1 to 6** break a joint, or mend it: base, shoulder, elbow, forearm, wrist, tool.
+The window shows what the webcam sees. The hand goes to the red ball, or in front of it: the picture is flat. Keys **1 to 6** break a joint, or mend it: base, shoulder, elbow, forearm, wrist, tool.
 Or break some from the start: `build/touch shoulder wrist`.
 
 ## For real

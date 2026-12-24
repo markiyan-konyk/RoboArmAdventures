@@ -6,6 +6,8 @@
 namespace {
 constexpr std::array<double, 3> kHead = {0.08, 0, 0.165};  // where the hand rests
 constexpr double kNod = 0.25;                              // looking down a little
+constexpr double kQuickest = 4 * kDeg;                     // for a joint, in one tick
+constexpr double kBeak = 0.07, kFloor = 0.035;             // length of the fingers, and how close they get to the table
 
 // The pose of the hand for a motion, turned towards what it looks at.
 Pose pose(const Mood::Motion& motion, double yaw, double pitch) {
@@ -24,6 +26,7 @@ Pose pose(const Mood::Motion& motion, double yaw, double pitch) {
   const double place[3] = {kHead[0] + motion[0], kHead[1] + motion[1], kHead[2] + motion[2]};
   mju_mulMatVec3(hand.position.data(), around, place);
   mju_mulMatMat(hand.rotation.data(), around, turn, 3, 3, 3);
+  hand.position[2] += std::max(0.0, kFloor - hand.position[2] - kBeak * hand.rotation[6]);
   return hand;
 }
 
@@ -65,7 +68,9 @@ void Creature::live(int mood) {
   yaw_ += 0.08 * (look_yaw_ - yaw_);
   pitch_ += 0.08 * (look_pitch_ - pitch_);
   const Mood::Motion motion = mood_.next(mood);
+  const Joints before = q_;
   ik_.follow(pose(motion, yaw_, pitch_), q_, 0.04);
+  for (size_t j = 0; j < q_.size(); j++) q_[j] = std::clamp(q_[j], before[j] - kQuickest, before[j] + kQuickest);
   q_[6] = std::clamp(motion[6], 0.0, 0.7);
   arm_.marks = eyes(arm_);
   arm_.step(q_);
