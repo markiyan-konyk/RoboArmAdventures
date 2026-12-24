@@ -16,8 +16,8 @@ using Stroke = std::vector<Point>;
 
 constexpr double kPen = 0.025;  // how far the pen sticks out of the fingers
 constexpr double kLift = 0.006;
-constexpr double kSpeed = 0.045;  // metres a second
-constexpr double kReach = 0.117;  // how far out the pen gets when lifted
+constexpr double kSpeed = 0.045;               // metres a second
+constexpr double kNear = 0.066, kFar = 0.117;  // how close and how far out the pen gets
 constexpr double kWidth = 0.13, kHeight = 0.05;
 
 std::vector<Stroke> write(const std::string& word) {
@@ -55,10 +55,11 @@ void fit(std::vector<Stroke>& all) {
         high[i] = std::max(high[i], p[i]);
       }
   const double w = std::max(1e-9, high[0] - low[0]), h = std::max(1e-9, high[1] - low[1]);
-  const double scale = std::min(kWidth / w, kHeight / h);
-  const double near_edge = std::sqrt(kReach * kReach - scale * w * scale * w / 4);
+  const auto edge = [&](double scale) { return std::sqrt(kFar * kFar - scale * w * scale * w / 4); };
+  double scale = std::min(kWidth / w, kHeight / h);
+  while (edge(scale) - scale * h < kNear) scale *= 0.99;
   for (Stroke& stroke : all)
-    for (Point& p : stroke) p = {near_edge - scale * (p[1] - low[1]), scale * (p[0] - (low[0] + high[0]) / 2)};
+    for (Point& p : stroke) p = {edge(scale) - scale * (p[1] - low[1]), scale * (p[0] - (low[0] + high[0]) / 2)};
 }
 
 int main(int argc, char** argv) {

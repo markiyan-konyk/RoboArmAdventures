@@ -2,4 +2,3 @@ build/
 __pycache__/
 vision/models/
 learning/people/
-*.pt
