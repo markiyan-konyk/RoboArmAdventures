@@ -26,12 +26,15 @@ class Arm {
 
   bool real() const { return nano_ != nullptr; }
   const double* site(const char* name) const;
+  const double* body(const char* name) const;
+  void place(const char* body, double x, double y, double yaw = 0);  // puts a simulated thing on the table
 
   Joints q = kHome;  // the last command
   mjModel* model;
   mjData* data;
   std::unique_ptr<View> view;
   std::vector<Mark> marks;
+  std::string caption;
   std::vector<std::string> args;  // what's left of the command line
 
  private:

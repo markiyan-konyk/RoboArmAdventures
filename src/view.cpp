@@ -53,7 +53,7 @@ void View::mouse(double x, double y) {
   if (glfwGetMouseButton(window_, GLFW_MOUSE_BUTTON_RIGHT)) mjv_moveCamera(model_, mjMOUSE_MOVE_V, dx, dy, &camera);
 }
 
-void View::draw(mjData* data, const std::vector<Mark>& marks) {
+void View::draw(mjData* data, const std::vector<Mark>& marks, const std::string& caption) {
   if (video_ && frame_++ % 2) return;
   mjv_updateScene(model_, data, &option_, nullptr, &camera, mjCAT_ALL, &scene_);
   for (const Mark& mark : marks) {
@@ -71,6 +71,7 @@ void View::draw(mjData* data, const std::vector<Mark>& marks) {
   mjrRect area{0, 0, kWidth, kHeight};
   if (!video_) glfwGetFramebufferSize(window_, &area.width, &area.height);
   mjr_render(area, &scene_, &context_);
+  if (!caption.empty()) mjr_overlay(mjFONT_BIG, mjGRID_TOPLEFT, area, caption.c_str(), nullptr, &context_);
   if (video_) {
     mjr_readPixels(pixels_.data(), nullptr, area, &context_);
     fwrite(pixels_.data(), 1, pixels_.size(), video_);

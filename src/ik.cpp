@@ -2,7 +2,6 @@
 
 #include <algorithm>
 #include <cmath>
-#include <vector>
 
 namespace {
 constexpr int kAxes = 6;             // the gripper doesn't move the hand
@@ -28,61 +27,66 @@ Pose Ik::forward(const Joints& q) {
   return pose;
 }
 
-bool Ik::descend(const Pose& goal, Joints& q, bool any_roll) {
-  std::vector<double> jacp(3 * model_->nv), jacr(3 * model_->nv);
-  for (int iteration = 0; iteration < 100; iteration++) {
-    const Pose now = forward(q);
-    double error[6], turn[9], turn_quat[4];
-    for (int i = 0; i < 3; i++) error[i] = goal.position[i] - now.position[i];
-    mju_mulMatMatT(turn, goal.rotation.data(), now.rotation.data(), 3, 3, 3);
-    mju_mat2Quat(turn_quat, turn);
-    mju_quat2Vel(error + 3, turn_quat, 1);
-    const double x_axis[3] = {now.rotation[0], now.rotation[3], now.rotation[6]};
-    if (any_roll) mju_addToScl3(error + 3, x_axis, -mju_dot3(error + 3, x_axis));
-    if (mju_norm3(error) < 1e-4 && mju_norm3(error + 3) < 2e-3) return true;
-    mju_scl3(error + 3, error + 3, kArmLength);
+bool Ik::step(const Pose& goal, Joints& q, bool any_roll, double damping) {
+  const Pose now = forward(q);
+  double error[6], turn[9], turn_quat[4];
+  for (int i = 0; i < 3; i++) error[i] = goal.position[i] - now.position[i];
+  mju_mulMatMatT(turn, goal.rotation.data(), now.rotation.data(), 3, 3, 3);
+  mju_mat2Quat(turn_quat, turn);
+  mju_quat2Vel(error + 3, turn_quat, 1);
+  const double x_axis[3] = {now.rotation[0], now.rotation[3], now.rotation[6]};
+  if (any_roll) mju_addToScl3(error + 3, x_axis, -mju_dot3(error + 3, x_axis));
+  if (mju_norm3(error) < 1e-4 && mju_norm3(error + 3) < 2e-3) return true;
+  mju_scl3(error + 3, error + 3, kArmLength);
 
-    mj_jacSite(model_, data_, jacp.data(), jacr.data(), site_);
-    double jac[6][kAxes];
-    for (int j = 0; j < kAxes; j++) {
-      double axis[3] = {jacr[j], jacr[model_->nv + j], jacr[2 * model_->nv + j]};
-      if (any_roll) mju_addToScl3(axis, x_axis, -mju_dot3(axis, x_axis));
-      for (int i = 0; i < 3; i++) {
-        jac[i][j] = jacp[i * model_->nv + j];
-        jac[3 + i][j] = kArmLength * axis[i];
-      }
+  jacobian_.resize(6 * model_->nv);
+  double *move = jacobian_.data(), *turns = move + 3 * model_->nv;
+  mj_jacSite(model_, data_, move, turns, site_);
+  double jac[6][kAxes];
+  for (int j = 0; j < kAxes; j++) {
+    double axis[3] = {turns[j], turns[model_->nv + j], turns[2 * model_->nv + j]};
+    if (any_roll) mju_addToScl3(axis, x_axis, -mju_dot3(axis, x_axis));
+    for (int i = 0; i < 3; i++) {
+      jac[i][j] = move[i * model_->nv + j];
+      jac[3 + i][j] = kArmLength * axis[i];
     }
-
-    // Joints that would leave their range stay put, and the others make up for it.
-    bool stuck[kAxes] = {};
-    double step[kAxes];
-    for (int pass = 0; pass < kAxes; pass++) {
-      double normal[36], pull[6];
-      for (int a = 0; a < 6; a++)
-        for (int b = 0; b < 6; b++) {
-          normal[6 * a + b] = a == b ? kDamping * kDamping : 0;
-          for (int j = 0; j < kAxes; j++)
-            if (!stuck[j]) normal[6 * a + b] += jac[a][j] * jac[b][j];
-        }
-      mju_cholFactor(normal, 6, 0);
-      mju_cholSolve(pull, normal, error, 6);
-      bool again = false;
-      double longest = 0;
-      for (int j = 0; j < kAxes; j++) {
-        step[j] = 0;
-        if (stuck[j]) continue;
-        for (int a = 0; a < 6; a++) step[j] += jac[a][j] * pull[a];
-        longest = std::max(longest, std::abs(step[j]));
-      }
-      const double scale = std::min(1.0, 0.3 / longest);
-      for (int j = 0; j < kAxes; j++) {
-        step[j] *= scale;
-        if (!stuck[j] && std::clamp(q[j] + step[j], kLowest[j], kHighest[j]) == q[j] && std::abs(step[j]) > 1e-6) again = stuck[j] = true;
-      }
-      if (!again) break;
-    }
-    for (int j = 0; j < kAxes; j++) q[j] = std::clamp(q[j] + step[j], kLowest[j], kHighest[j]);
   }
+
+  // Joints that would leave their range stay put, and the others make up for it.
+  bool stuck[kAxes] = {};
+  double change[kAxes];
+  for (int pass = 0; pass < kAxes; pass++) {
+    double normal[36], pull[6];
+    for (int a = 0; a < 6; a++)
+      for (int b = 0; b < 6; b++) {
+        normal[6 * a + b] = a == b ? damping * damping : 0;
+        for (int j = 0; j < kAxes; j++)
+          if (!stuck[j]) normal[6 * a + b] += jac[a][j] * jac[b][j];
+      }
+    mju_cholFactor(normal, 6, 0);
+    mju_cholSolve(pull, normal, error, 6);
+    bool again = false;
+    double longest = 0;
+    for (int j = 0; j < kAxes; j++) {
+      change[j] = 0;
+      if (stuck[j]) continue;
+      for (int a = 0; a < 6; a++) change[j] += jac[a][j] * pull[a];
+      longest = std::max(longest, std::abs(change[j]));
+    }
+    const double scale = std::min(1.0, 0.3 / longest);
+    for (int j = 0; j < kAxes; j++) {
+      change[j] *= scale;
+      if (!stuck[j] && std::clamp(q[j] + change[j], kLowest[j], kHighest[j]) == q[j] && std::abs(change[j]) > 1e-6) again = stuck[j] = true;
+    }
+    if (!again) break;
+  }
+  for (int j = 0; j < kAxes; j++) q[j] = std::clamp(q[j] + change[j], kLowest[j], kHighest[j]);
+  return false;
+}
+
+bool Ik::descend(const Pose& goal, Joints& q, bool any_roll) {
+  for (int i = 0; i < 100; i++)
+    if (step(goal, q, any_roll, kDamping)) return true;
   return false;
 }
 

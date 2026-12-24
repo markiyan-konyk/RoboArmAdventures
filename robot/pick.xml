@@ -1,0 +1,17 @@
+<mujoco>
+  <include file="table.xml"/>
+  <worldbody>
+    <body name="block" pos="0.11 0 0.0075">
+      <freejoint/>
+      <geom name="block" type="box" size="0.0075 0.0075 0.0075" mass="0.003" rgba="0.95 0.55 0.2 1" friction="0.6" condim="4" solref="0.004 1"/>
+    </body>
+  </worldbody>
+  <sensor>
+    <framepos name="tip" objtype="site" objname="tip"/>
+    <framequat name="hand" objtype="site" objname="tip"/>
+    <contact name="hand_block" body1="hand_link" body2="block" data="found"/>
+    <contact name="finger_block" body1="finger_link" body2="block" data="found"/>
+    <contact name="hand_table" body1="hand_link" geom2="table" data="found"/>
+    <contact name="finger_table" body1="finger_link" geom2="table" data="found"/>
+  </sensor>
+</mujoco>

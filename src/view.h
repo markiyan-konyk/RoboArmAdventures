@@ -21,7 +21,7 @@ class View {
   View(const View&) = delete;
   View& operator=(const View&) = delete;
 
-  void draw(mjData* data, const std::vector<Mark>& marks);
+  void draw(mjData* data, const std::vector<Mark>& marks, const std::string& caption);
   bool closed() const { return glfwWindowShouldClose(window_); }
   bool pressed(int key) const { return glfwGetKey(window_, key) == GLFW_PRESS; }
 

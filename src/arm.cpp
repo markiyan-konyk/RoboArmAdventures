@@ -73,7 +73,7 @@ void Arm::step(const Joints& goal) {
   if (nano_) nano_->send(q);
   const double end = data->time + kTick - model->opt.timestep / 2;
   while (data->time < end) mj_step(model, data);
-  if (view) view->draw(data, marks);
+  if (view) view->draw(data, marks, caption);
   if (paced_) {
     next_ = std::max(next_ + std::chrono::microseconds(20000), std::chrono::steady_clock::now() - std::chrono::milliseconds(100));
     std::this_thread::sleep_until(next_);
@@ -107,3 +107,12 @@ void Arm::wait(const std::string& message) {
 }
 
 const double* Arm::site(const char* name) const { return data->site_xpos + 3 * mj_name2id(model, mjOBJ_SITE, name); }
+const double* Arm::body(const char* name) const { return data->xpos + 3 * mj_name2id(model, mjOBJ_BODY, name); }
+
+void Arm::place(const char* name, double x, double y, double yaw) {
+  const int body = mj_name2id(model, mjOBJ_BODY, name), joint = model->body_jntadr[body];
+  const double height = model->geom_size[3 * model->body_geomadr[body] + 2];
+  const double pose[7] = {x, y, height, std::cos(yaw / 2), 0, 0, std::sin(yaw / 2)};
+  mju_copy(data->qpos + model->jnt_qposadr[joint], pose, 7);
+  mju_zero(data->qvel + model->jnt_dofadr[joint], 6);
+}

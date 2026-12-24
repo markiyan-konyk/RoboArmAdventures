@@ -1,4 +1,5 @@
 #pragma once
+#include <vector>
 #include <mujoco/mujoco.h>
 #include "joints.h"
 
@@ -27,10 +28,15 @@ class Ik {
   // False if the pose is out of reach. q is then the closest the arm can get.
   bool solve(const Pose& goal, Joints& q, bool any_roll = false);
 
+  // One soft step towards the goal, for motion that has to be smooth more than exact.
+  void follow(const Pose& goal, Joints& q, double damping = 0.02) { step(goal, q, false, damping); }
+
  private:
+  bool step(const Pose& goal, Joints& q, bool any_roll, double damping);  // true if it was there already
   bool descend(const Pose& goal, Joints& q, bool any_roll);
 
   const mjModel* model_;
   mjData* data_;
   int site_;
+  std::vector<double> jacobian_;
 };
