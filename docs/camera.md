@@ -50,7 +50,8 @@ poses. The joint errors, the position of the webcam and the way the cube is held
 Thirty pictures give 60 measurements, so there's only one answer that fits (Levenberg-Marquardt finds it).
 The correction goes straight into the Nano's calibration.
 
-With the simulated webcam, all four joints came out within 0.4°. The base and the tool can't be measured this way:
+Three crooked arms in front of the simulated webcam came out 0.4° off on average and 0.9° at worst, from up to 2.5° before.
+The fingers hide a part of the cube, and that's most of what's left. The base and the tool can't be measured this way:
 turning them looks the same as moving the webcam or the cube.
 
 ## Without a webcam

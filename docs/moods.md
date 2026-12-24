@@ -36,7 +36,7 @@ A second network learned to tell the moods apart on recordings of people. Then i
 | by chance | 8% |
 
 So the arm moves like the people it learned from, but the judge isn't a good one yet: with about a minute of data per mood,
-it knows the recordings better than the moods. Sad, shy, proud and dancing are easy to see. Calm and lively aren't.
+it knows the recordings better than the moods. It's surest about angry, proud and shy, and least about calm and lively.
 
 The motion itself is new. The nearest recording is about as far away as two different recordings are from each other.
 
