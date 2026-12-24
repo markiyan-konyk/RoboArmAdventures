@@ -25,7 +25,7 @@ Each attempt lasts 4 seconds and has its own faults:
 The critic, which only exists in training, sees all of this. The policy doesn't
 ([asymmetric actor-critic](https://arxiv.org/abs/1710.06542)).
 
-What it came up with: go down until the table pushes back, and close while still moving. That works at any height error.
+What it came up with: go down until the table pushes back, and close while still moving. That forgives a wrong height.
 
 ## Does it work?
 

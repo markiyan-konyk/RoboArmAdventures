@@ -7,7 +7,7 @@ how long the bones are, how crooked the horns are or which servos work. It finds
 
 ## How it works
 
-The idea is from [RAPTOR](https://arxiv.org/abs/2509.11481) (2025), where one small recurrent policy flies any quadrotor.
+The idea is from [RAPTOR](https://arxiv.org/abs/2509.11481) (2025), where one small recurrent policy flies many different quadrotors.
 Here it's one policy for any version of this arm.
 
 Every training attempt is a new body in front of a new webcam:
