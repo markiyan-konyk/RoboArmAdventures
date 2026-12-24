@@ -3,6 +3,7 @@
 #include <cstdlib>
 #include "arm.h"
 #include "ik.h"
+#include "picker.h"
 
 int failed = 0;
 void expect(bool good, const char* what, double value) {
@@ -11,7 +12,7 @@ void expect(bool good, const char* what, double value) {
 }
 
 int main(int argc, char** argv) {
-  Arm arm(argc, argv);
+  Arm arm(argc, argv, "pick.xml");
   Ik ik(arm.model, "grip"), tip(arm.model);
 
   // Both models put the grip where the CAD does.
@@ -47,5 +48,18 @@ int main(int argc, char** argv) {
   double sag = 0;
   for (int j = 0; j < 7; j++) sag = std::max(sag, std::abs(arm.data->qpos[j] - arm.q[j]) / kDeg);
   expect(sag < 1.5, "sag, degrees", sag);
+
+  // The learned grasp still works.
+  Picker picker(arm);
+  std::mt19937 random(1);
+  int lifted = 0;
+  for (int i = 0; i < 20; i++) {
+    const auto [x, y] = Picker::spot(random);
+    arm.move(Picker::kReady, 0.5);
+    arm.place("block", x, y, i);
+    picker.pick(x, y, i);
+    lifted += arm.body("block")[2] > 0.03;
+  }
+  expect(lifted >= 18, "learned grasp, lifted of 20", lifted);
   return failed;
 }

@@ -1,7 +1,6 @@
 """Turns motion capture of people into motions for the arm: the hand moves like their head.
 
 The data is the Bandai Namco Research Motion Dataset (CC BY-NC 4.0): actors who walk, run, bow and wave in 15 moods."""
-import re
 import subprocess
 from pathlib import Path
 

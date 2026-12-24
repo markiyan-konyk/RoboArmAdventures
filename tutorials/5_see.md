@@ -24,35 +24,40 @@ Under 3 mm is good.
 
 ## Pick up a cube
 
-Without a webcam, the arm believes you. 110 mm ahead, 0 to the left, not turned:
-
-```
-build/pick 110 0 0 --real
-```
-
-## Sort by colour
-
 ```
 python vision/cubes.py
 ```
+```
+build/pick 20 --real
+```
+
+Put one cube in front of the arm. It picks it up, puts it down somewhere else, looks if that worked, and counts.
+
+Is the colour hard to see? Then let the network look: `python vision/cubes.py --network`.
+
+No webcam yet? Say where the cube is: `build/pick 110 0 0 --real` means 110 mm ahead, 0 to the left, not turned.
+
+## Sort by colour
+
 ```
 build/sort --real
 ```
 
 Throw some cubes in front of the arm, at least 3 cm apart. Red, orange and yellow go left. Green, blue and purple go right.
 
-## Straight from the picture
+## Straighten the arm
 
-No cube finder this time. A network looks at the picture and moves the joints:
+The webcam can measure how crooked the horns are:
 
 ```
-build/follow --real
+python vision/measure.py
 ```
 ```
-python vision/grab.py
+build/poses --real
 ```
 
-One cube at a time, any colour.
+Give it a green cube, or say which colour: `--colour blue`. Nothing else in the picture should have that colour.
+The Nano remembers the result. Then show it the table again.
 
 ## Draw your face
 

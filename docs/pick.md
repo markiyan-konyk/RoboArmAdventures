@@ -1,7 +1,7 @@
 # The learned grasp
 
-A cube of 15 mm is easy to grasp for an arm that's exactly where it thinks it is. This one isn't.
-Printed parts, crooked horns and gear play put the hand up to a centimetre off, and nothing reports it.
+A cube of 15 mm is easy to grasp for an arm that's exactly where it thinks it is. A hobby arm isn't.
+Crooked horns, soft plastic and gear play can put the hand a centimetre off, and nothing reports it.
 So the grasp is learned, in a simulation full of arms that are wrong in different ways.
 
 ## How it works
@@ -29,7 +29,7 @@ What it came up with: go down until the table pushes back, and close while still
 
 ## Does it work?
 
-How often the cube is lifted, of 1000 arms. "Scripted" is the usual way: above, down, close, up.
+How often the cube is lifted, of 1000 simulated arms. "Scripted" is the usual way: above, down, close, up.
 
 | | scripted | learned |
 |---|---|---|

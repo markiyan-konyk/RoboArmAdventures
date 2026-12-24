@@ -6,14 +6,21 @@
 #include "picker.h"
 
 namespace {
-const std::vector<const char*> kSimulated = {"orange", "yellow", "green", "blue"};
 constexpr Joints kAside = degrees({88, 120, -100, 0, -40, 0, 40});
+
+// Everything in the scene that isn't tied down.
+std::vector<std::string> loose(const Arm& arm) {
+  std::vector<std::string> names;
+  for (int j = 0; j < arm.model->njnt; j++)
+    if (arm.model->jnt_type[j] == mjJNT_FREE) names.push_back(mj_id2name(arm.model, mjOBJ_BODY, arm.model->jnt_bodyid[j]));
+  return names;
+}
 }  // namespace
 
 void scatter(Arm& arm) {
   std::mt19937 random(std::random_device{}());
   std::vector<std::array<double, 2>> taken;
-  for (const char* name : kSimulated) {
+  for (const std::string& name : loose(arm)) {
     std::array<double, 2> spot;
     do spot = Picker::spot(random, 0.65);
     while (std::any_of(taken.begin(), taken.end(), [&](const auto& t) { return std::hypot(t[0] - spot[0], t[1] - spot[1]) < 0.032; }));
@@ -39,7 +46,7 @@ std::vector<Cube> look(Arm& arm, Messages& messages) {
     std::puts("I can't see. Is vision/cubes.py running?");
     return cubes;
   }
-  for (const char* name : kSimulated) {
+  for (const std::string& name : loose(arm)) {
     const double *at = arm.body(name), *r = arm.data->xmat + 3 * (at - arm.data->xpos);
     cubes.push_back({name, at[0], at[1], std::atan2(r[3], r[0])});
   }

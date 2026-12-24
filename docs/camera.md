@@ -19,10 +19,33 @@ In simulation the map is 0.3 mm off on average.
 2. The middle of each blob, sent back through the map, is where the cube is.
 3. Draw a cube there at 30 angles and keep the angle that covers the blob best.
 
-## Straight pictures
+## The network
 
-`vision/grab.py` doesn't look for cubes at all. A network gets the picture and moves the joints ([how](pixels.md)).
-It always sees the table from straight above: with the map, any picture can be warped to that view.
+Colours are fragile: a warm lamp, a wooden table or a grey cube, and hue doesn't help. `vision/cubes.py --network`
+uses a small network instead. It never saw a real picture.
+
+`learning/studio.py` draws 16,000 tables that all look different: colours, light, shadows, clutter, noise, the arm in
+the way and the webcam somewhere else ([domain randomisation](https://arxiv.org/abs/1703.06907)).
+Pictures are straightened first, as if the table was seen from right above. The map makes that easy, and then the
+network doesn't care where the webcam stands.
+
+![Some of the pictures it learned from](../media/pictures.png)
+
+The network makes a map of where the cube could be. The centre of mass is the answer.
+It also says how sure it is, and unsure answers are dropped.
+
+On 1000 new tables it's 1.5 mm and 2° off in the middle case, and 98% of its answers are within 5 mm.
+That's on simulated pictures. Real ones will be harder.
+
+## Measuring the arm
+
+`vision/measure.py` finds out how crooked the horns are. The arm holds a cube and goes through thirty
+poses. The joint errors, the position of the webcam and the way the cube is held are all unknown, 14 numbers.
+Thirty pictures give 60 measurements, so there's only one answer that fits (Levenberg-Marquardt finds it).
+The correction goes straight into the Nano's calibration.
+
+With the simulated webcam, all four joints came out within 0.4°. The base and the tool can't be measured this way:
+turning them looks the same as moving the webcam or the cube.
 
 ## Without a webcam
 

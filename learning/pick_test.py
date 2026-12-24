@@ -5,7 +5,7 @@ import numpy as np
 import torch
 
 import ppo
-from pick import CARRY, READY, SPEED, STEPS, Pick
+from pick import CARRY, SPEED, STEPS, Pick
 
 
 def solve(kinematics, place, yaw, q):

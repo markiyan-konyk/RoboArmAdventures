@@ -31,14 +31,18 @@ build/calibrate fine
 
 Now each joint moves to a second pose, 45° away. Nudge it there the same way.
 A level app on a phone, held against the part, shows the angle.
+If a joint goes the wrong way, nudge it all the way back to the right pose. The Nano remembers the direction too.
 
 ## Try it
+
+Lift the arm into its home pose by hand: upper arm up, forearm level, hand down a little.
+Nothing tells the servos where they are, so when they switch on they snap to the last pose they know.
 
 ```
 build/steady --real
 ```
 
-The arm goes to its home pose, then moves around while its fingertips stay in one place.
-Ctrl-C brings it home and switches it off. So does closing the window.
+The arm moves around while its fingertips stay in one place.
+Ctrl-C brings it home and switches it off. So does closing the window. Without power it sinks, so catch it the first time.
 
 Next: [move](3_move.md).

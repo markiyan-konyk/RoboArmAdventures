@@ -1,5 +1,5 @@
-// The arm is alive, and does what vision/ask.py asks it to:
-//   mood happy    look 0.2 0.1    do nod    do shake    do give red    do put red left
+// The arm is alive, and does what vision/ask.py and vision/game.py ask it to:
+//   mood happy    look 0.2 0.1    do nod    do shake    do give red    do put red left    do play rock
 // It answers "done" or "sorry" with a reason.
 #include <cmath>
 #include <cstdio>
@@ -37,6 +37,21 @@ class Friend {
           what == "nod" ? creature_.look(0, swing) : creature_.look(1.3 * swing, 0);
           creature_.live(mood_);
         }
+      return "done";
+    }
+    if (what == "play") {
+      const std::map<std::string, double> signs = {{"rock", 0}, {"scissors", 20}, {"paper", 50}};
+      const Joints up = degrees({0, 95, -60, 0, -35, 0, 0}), down = degrees({0, 85, -75, 0, -45, 0, 0});
+      arm_.move(up, 0.5);
+      for (int k = 0; k < 3; k++) {
+        arm_.move(down, 0.25);
+        arm_.move(up, 0.25);
+      }
+      Joints show = down;
+      show[6] = signs.at(colour) * kDeg;
+      arm_.move(show, 0.2);
+      arm_.hold(1.5);
+      creature_.wake();
       return "done";
     }
     if (what != "give" && what != "put") return "sorry I don't know how to " + what;

@@ -32,6 +32,7 @@ int main(int argc, char** argv) {
   const int times = arm.args.size() < 2 ? 1 : std::stoi(arm.args[1]);
   const std::array<double, 10> swing = recall(distance);
   arm.data->mocap_pos[0] = distance;
+  arm.film(0.14, 0.1, 0.62, 118);
 
   int in = 0;
   for (int i = 0; i < times; i++) {

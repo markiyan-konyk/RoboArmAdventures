@@ -21,7 +21,7 @@ int main(int argc, char** argv) {
   const int moods = int(Mood::names().size());
   bool held = false;
   creature.wake();
-  if (arm.view) arm.view->camera.lookat[2] = 0.1;
+  arm.film(0.04, 0.115, 0.42, 150);
   for (int tick = 1; tick * kTick < seconds; tick++) {
     if (wander && tick % 350 == 0) mood = (mood + 1) % moods;
     if (arm.view) {

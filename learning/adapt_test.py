@@ -3,7 +3,7 @@ from pathlib import Path
 
 import torch
 
-from adapt import AXES, HIGHEST, LOWEST, REST, SPEED, STEPS, Bodies, Policy
+from adapt import HIGHEST, LOWEST, REST, SPEED, STEPS, Bodies, Policy
 
 BROKEN = {"nothing": dict(crooked=0, stretch=0, dead=(1.0, 0, 0)),
           "crooked horns, up to 15°": dict(crooked=15, stretch=0, dead=(1.0, 0, 0)),

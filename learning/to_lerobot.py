@@ -10,7 +10,7 @@ import numpy as np
 import torch
 from lerobot.datasets.lerobot_dataset import LeRobotDataset
 
-from pixels import HEIGHT, POLICIES, WIDTH, Studio  # before the others, it chooses how to draw
+from studio import HEIGHT, THINGS, WIDTH, Studio  # before the others, it chooses how to draw
 from pick import STEPS, Pick
 import ppo
 
@@ -26,7 +26,7 @@ def name(rgba):
 
 def tables(env, studio):
     """A new cube for every arm, others around it, and what to ask for."""
-    block, *rivals = [studio.model.geom(g).id for g in ["block"] + [f"thing{4 + k}" for k in range(studio.rivals)]]
+    block, *rivals = [studio.model.geom(g).id for g in ["block"] + [f"thing{THINGS + k}" for k in range(studio.rivals)]]
     env.reset()
     env.restart(np.arange(env.count))
     tasks = []
@@ -53,7 +53,7 @@ def main():
         "observation.state": joints, "action": joints})
 
     agent = ppo.Agent(Pick.seen, Pick.everything, Pick.actions)
-    agent.load_state_dict(torch.load(POLICIES / "pick.pt"))
+    agent.load_state_dict(torch.load(Path(__file__).parents[1] / "policies/pick.pt"))
     env, studio = Pick(options.arms), Studio(options.arms, zoom=ZOOM, rivals=0 if options.alone else 2)
     saved, tried = 0, 0
     while saved < options.episodes:

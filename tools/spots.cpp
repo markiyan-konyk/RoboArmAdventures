@@ -22,9 +22,9 @@ int main(int argc, char** argv) {
   };
 
   double x = 0.115, y = 0, yaw = 0;
-  arm.place("block", x, y);
   hand.grip(Hand::kOpen, 0.5);
   hand.swing(above_table(x, y, kGrip), 1.5);
+  arm.place("block", x, y + kMiddle);
   arm.wait("Start vision/cubes.py --learn, and put a cube between the fingers.");
   hand.grip(Hand::kClosed, 0.5);
   show("empty");

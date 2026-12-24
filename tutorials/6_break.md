@@ -9,6 +9,7 @@ build/touch
 ```
 
 The hand goes to the red ball. Keys **1 to 6** break a joint, or mend it: base, shoulder, elbow, forearm, wrist, tool.
+Or break some from the start: `build/touch shoulder wrist`.
 
 ## For real
 

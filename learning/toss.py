@@ -11,7 +11,7 @@ from pathlib import Path
 import mujoco
 import numpy as np
 
-from sim import HOME, Batch, Kinematics, load
+from sim import Batch, Kinematics, load
 
 DISTANCES = (0.24, 0.28, 0.32, 0.36)  # from the middle of the base to the middle of the mug
 RIM, ROUND = 0.06, 0.026              # height of the mug, and how far off the middle still goes in
@@ -59,7 +59,7 @@ class Throws:
             mujoco.mju_mat2Quat(self.batch.qpos[i, 10:14], rotation[i].ravel())
 
         now = q - self.offset
-        queue, landed, high = [now.copy()] * 4, np.full((n, 2), 9.0), self.batch.qpos[:, 9].copy()
+        queue, landed = [now.copy()] * 4, np.full((n, 2), 9.0)
         for tick in range(65):
             time = (tick - 10) * 0.02  # it holds still for a moment first
             goal = now.copy()

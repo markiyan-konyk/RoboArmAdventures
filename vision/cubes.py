@@ -1,9 +1,12 @@
 """Finds coloured 15 mm cubes on the table and tells the arm: python vision/cubes.py
 
 First the webcam has to learn where the table is. Start python vision/cubes.py --learn, then build/spots.
-Do it again whenever the webcam moves."""
+Do it again whenever the webcam moves.
+
+With --network, a network from learning/eyes.py does the looking. It finds one cube, of any colour, in any light."""
 import math
 import socket
+import sys
 from pathlib import Path
 
 import cv2
@@ -13,6 +16,7 @@ import link
 
 FILE = Path(__file__).parent / "models/camera.npz"
 CUBE = 0.015
+HEIGHT, WIDTH, FAR, LEFT, SPAN = 96, 128, 0.175, 0.12, 0.24  # the straightened picture: pixels and metres
 COLOURS = {"red": 0, "orange": 13, "yellow": 27, "green": 60, "blue": 108, "purple": 145}  # OpenCV hues, 0 to 180
 
 
@@ -42,6 +46,13 @@ class Camera:
         p = np.column_stack([pixels, np.ones(len(pixels))]) @ self.back.T
         return p[:, :2] / p[:, 2:]
 
+    def straighten(self, frame, zoom=1):
+        """The table as if seen from right above, like in learning/studio.py."""
+        scale = 4 * WIDTH / SPAN
+        above = np.array([[0, -scale, scale * LEFT], [-scale, 0, scale * FAR], [0, 0, 1]]) @ self.back
+        big = cv2.warpPerspective(frame, above, (4 * WIDTH, 4 * HEIGHT))
+        return cv2.cvtColor(cv2.resize(big, (zoom * WIDTH, zoom * HEIGHT), interpolation=cv2.INTER_AREA), cv2.COLOR_BGR2RGB)
+
 
 def outline(camera, x, y, yaw):
     """What a cube looks like in the picture."""
@@ -70,6 +81,24 @@ def find(camera, frame, allowed):
 
             yaw = max(np.radians(np.arange(-45, 45, 3)), key=overlap)
             yield colour, float(x), float(y), float(yaw), outline(camera, x, y, yaw)
+
+
+class Network:
+    def __init__(self):
+        import torch
+        folder = Path(__file__).resolve().parents[1]
+        sys.path.append(str(folder / "learning"))
+        from eyes import Eyes
+        self.torch, self.eyes = torch, Eyes().eval()
+        self.eyes.load_state_dict(torch.load(folder / "policies/eyes.pt", map_location="cpu"))
+
+    def find(self, camera, frame):
+        picture = self.torch.from_numpy(camera.straighten(frame).transpose(2, 0, 1).copy())[None]
+        with self.torch.no_grad():
+            (x, y), (c, s), doubt = (out[0].tolist() for out in self.eyes(picture))
+        yaw = math.atan2(s, c) / 4
+        if doubt < 0.004:
+            yield "cube", x, y, yaw, outline(camera, x, y, yaw)
 
 
 def learn(options):
@@ -106,13 +135,14 @@ def watch(options):
     if not FILE.exists():
         raise SystemExit("The webcam doesn't know the table yet. Run this with --learn first.")
     camera, allowed = Camera(**np.load(FILE)), None
+    network = Network() if options.network else None
     for frame in link.frames(options.camera, options.blind):
         if allowed is None:
             pixels = np.stack(np.meshgrid(np.arange(frame.shape[1]), np.arange(frame.shape[0])), 2).reshape(-1, 2)
             x, y = camera.table(pixels).T
             reach = np.hypot(x, y)
             allowed = ((reach > 0.075) & (reach < 0.155) & (x > 0)).reshape(frame.shape[:2])
-        cubes = list(find(camera, frame, allowed))
+        cubes = list(network.find(camera, frame) if network else find(camera, frame, allowed))
         link.tell("cubes", *(word for cube in cubes for word in cube[:4]))
         for colour, x, y, yaw, shape in cubes:
             cv2.polylines(frame, [shape.astype(int)], True, (255, 255, 255), 2)
@@ -122,5 +152,6 @@ def watch(options):
 if __name__ == "__main__":
     parser = link.options(__doc__)
     parser.add_argument("--learn", action="store_true", help="learn where the table is")
+    parser.add_argument("--network", action="store_true", help="look with the trained network")
     options = parser.parse_args()
     learn(options) if options.learn else watch(options)

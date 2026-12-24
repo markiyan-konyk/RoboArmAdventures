@@ -1,9 +1,0 @@
-<mujoco>
-  <include file="table.xml"/>
-  <worldbody>
-    <body name="block" pos="0.11 0 0.012">
-      <freejoint/>
-      <geom type="box" size="0.01 0.006 0.012" mass="0.004" rgba="0.95 0.55 0.2 1" friction="0.6" condim="4" solref="0.004 1"/>
-    </body>
-  </worldbody>
-</mujoco>

@@ -6,6 +6,7 @@
 #include <cstdio>
 #include <cstdlib>
 #include <iostream>
+#include <random>
 #include <thread>
 #include <poll.h>
 #include "fail.h"
@@ -21,6 +22,14 @@ Arm::Arm(int argc, char** argv, const std::string& scene) {
     const std::string word = argv[i];
     if (word == "--headless") {
       window = false;
+    } else if (word == "--crooked") {
+      std::mt19937 random(std::random_device{}());
+      std::puts("Crooked, in degrees:");
+      for (double& angle : crooked_) {
+        angle = std::uniform_real_distribution<>(-2.5, 2.5)(random) * kDeg;
+        std::printf(" %.1f", angle / kDeg);
+      }
+      std::puts("");
     } else if (word == "--webcam") {
       webcam = true;
     } else if (word == "--video" && i + 1 < argc) {
@@ -44,8 +53,8 @@ Arm::Arm(int argc, char** argv, const std::string& scene) {
     q = nano_->pose();
     nano_->on();
   }
-  std::copy(q.begin(), q.end(), data->qpos);
-  std::copy(q.begin(), q.end(), data->ctrl);
+  sent_ = q;
+  for (size_t j = 0; j < q.size(); j++) data->qpos[j] = data->ctrl[j] = q[j] + crooked_[j];
   mj_forward(model, data);
 
   if (window || webcam || !video.empty()) view = std::make_unique<View>(model, window, video, webcam);
@@ -72,13 +81,12 @@ void Arm::park() {
 }
 
 void Arm::step(const Joints& goal) {
-  Joints sent;
   for (size_t j = 0; j < q.size(); j++) {
     q[j] = std::clamp(goal[j], kLowest[j], kHighest[j]);
-    if (!broken[j]) data->ctrl[j] += std::clamp(q[j] - data->ctrl[j], -kFastest, kFastest);
-    sent[j] = data->ctrl[j];
+    if (!broken[j]) sent_[j] += std::clamp(q[j] - sent_[j], -kFastest, kFastest);
+    data->ctrl[j] = sent_[j] + crooked_[j];
   }
-  if (nano_) nano_->send(sent);
+  if (nano_) nano_->send(sent_);
   const double end = data->time + kTick - model->opt.timestep / 2;
   while (data->time < end) mj_step(model, data);
   if (view) view->draw(data, marks, caption);
@@ -114,11 +122,19 @@ void Arm::wait(const std::string& message) {
   std::getline(std::cin, line);
 }
 
-const double* Arm::site(const char* name) const { return data->site_xpos + 3 * mj_name2id(model, mjOBJ_SITE, name); }
-const double* Arm::body(const char* name) const { return data->xpos + 3 * mj_name2id(model, mjOBJ_BODY, name); }
+void Arm::film(double x, double z, double distance, double angle) {
+  if (!view) return;
+  view->camera.lookat[0] = x;
+  view->camera.lookat[2] = z;
+  view->camera.distance = distance;
+  view->camera.azimuth = angle;
+}
 
-void Arm::place(const char* name, double x, double y, double yaw) {
-  const int body = mj_name2id(model, mjOBJ_BODY, name), joint = model->body_jntadr[body];
+const double* Arm::site(const std::string& name) const { return data->site_xpos + 3 * mj_name2id(model, mjOBJ_SITE, name.c_str()); }
+const double* Arm::body(const std::string& name) const { return data->xpos + 3 * mj_name2id(model, mjOBJ_BODY, name.c_str()); }
+
+void Arm::place(const std::string& name, double x, double y, double yaw) {
+  const int body = mj_name2id(model, mjOBJ_BODY, name.c_str()), joint = model->body_jntadr[body];
   const double height = model->geom_size[3 * model->body_geomadr[body] + 2];
   const double pose[7] = {x, y, height, std::cos(yaw / 2), 0, 0, std::sin(yaw / 2)};
   mju_copy(data->qpos + model->jnt_qposadr[joint], pose, 7);

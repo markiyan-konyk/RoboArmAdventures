@@ -3,7 +3,8 @@
 [LeRobot](https://github.com/huggingface/lerobot) trains the policies everyone talks about: ACT, diffusion, SmolVLA, π0.
 They need demonstrations. Here the simulation makes them, so nobody has to.
 
-You need the graphics card for this. LeRobot wants its own environment:
+You need a graphics card for this. The ACT part has been run for a few steps to check that it works,
+the SmolVLA part not at all yet. LeRobot wants its own environment:
 
 ```
 python3 -m venv lerobot
@@ -52,5 +53,5 @@ build/follow --real
 ```
 ```
 source lerobot/bin/activate
-python vision/grab.py --lerobot learning/outputs/smolvla/checkpoints/last/pretrained_model --task "pick up the red cube"
+python vision/policy.py learning/outputs/smolvla/checkpoints/last/pretrained_model --task "pick up the red cube"
 ```

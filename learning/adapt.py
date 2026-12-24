@@ -20,7 +20,7 @@ STEPS, SPEED = 90, 0.10          # decisions per attempt, 60 ms each, and radian
 SEEN = 6 + 6 + 6 + 1
 HIDDEN = 64
 
-MODEL = load("scene.xml")
+MODEL = load("table.xml")
 BONES = torch.tensor(np.array([MODEL.body(MODEL.jnt_bodyid[j]).pos for j in range(6)] + [MODEL.site("tip").pos])).float()
 AXES = [tuple(MODEL.jnt_axis[j]) for j in range(6)]
 LOWEST, HIGHEST = torch.tensor(MODEL.jnt_range[:6].T.copy()).float()
@@ -94,17 +94,13 @@ class Bodies:
 
     def goal(self, stuck, dying):
         """Somewhere this body can still reach, in the picture: the best of a few random poses."""
-        best, height = None, None
+        tips = []
         for _ in range(6):
-            q = LOWEST + (HIGHEST - LOWEST) * torch.rand(self.count, 6)
-            q = torch.where(dying, stuck, 0.35 * q + 0.65 * self.home)
-            q = torch.where(dying, stuck, self.home + (q - self.home) * 1.4).clamp(LOWEST, HIGHEST)
-            tip = self.tip(q)
-            score = (tip[:, 2] - 0.06).clamp_max(0) + (tip[:, 0] - 0.04).clamp_max(0)
-            better = torch.ones(self.count, dtype=bool) if best is None else score > height
-            best = tip if best is None else torch.where(better[:, None], tip, best)
-            height = score if height is None else torch.where(better, score, height)
-        return self.picture(best)
+            anywhere = LOWEST + (HIGHEST - LOWEST) * torch.rand(self.count, 6)
+            tips.append(self.tip(torch.where(dying, stuck, (self.home + anywhere) / 2)))
+        tips = torch.stack(tips)
+        bad = (0.06 - tips[..., 2]).clamp_min(0) + (0.04 - tips[..., 0]).clamp_min(0)  # too low, or behind the arm
+        return self.picture(tips[bad.argmin(0), torch.arange(self.count)])
 
 
 def attempt(policy, bodies, noise=0.01):
@@ -126,7 +122,7 @@ def attempt(policy, bodies, noise=0.01):
         before = action
         action, state = policy(x, state)
         command = command + SPEED * action
-        command = command + (command.clamp(LOWEST, HIGHEST) - command).detach()
+        command = command + (command.clamp(LOWEST, HIGHEST) - command).detach()  # so that the gradient still passes
         works = t < bodies.alive
         q = torch.where(works, q + 0.7 * (command - q), q)
         tip = bodies.tip(q)

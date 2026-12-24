@@ -6,7 +6,7 @@ import torch
 from lerobot.configs.policies import PreTrainedConfig
 from lerobot.policies.factory import get_policy_class, make_pre_post_processors
 
-from pixels import Studio
+from studio import Studio
 from pick import STEPS, Pick
 from to_lerobot import ZOOM, tables
 

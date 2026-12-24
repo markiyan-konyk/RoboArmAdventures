@@ -5,13 +5,15 @@ camera), so the policy has to work on all of them. The real arm is one more."""
 import argparse
 import math
 import os
+from pathlib import Path
 
 import mujoco
 import numpy as np
 import torch
 
+import network
 import ppo
-from sim import HOME, ROBOT, Batch, Kinematics, load
+from sim import HOME, Batch, Kinematics, load
 
 READY = np.concatenate([HOME[:6], np.radians([40])])
 CARRY = np.radians([0, 78.0, -85.0, 0, -83.0, 0, 5])  # where it ends up with the cube
@@ -150,8 +152,10 @@ class Pick:
         home = 1 - np.minimum(away, 1).mean(1) + np.exp(-((away / 0.15) ** 2).mean(1))
         self.success = held & (np.linalg.norm(block - self.goal, axis=1) < 0.02)
         pushing = (self.batch.sense("hand_table") + self.batch.sense("finger_table"))[:, 0] > 0
-        reward = (1 - np.tanh(12 * distance)) + 0.5 * np.exp(-(distance / 0.012) ** 2) + held + 2 * height + 3 * (height == 1) * home + self.success
-        reward -= 0.05 * (action**2).sum(1) + 0.05 * ((action - self.previous) ** 2).sum(1) + 0.2 * pushing
+        reward = (1 - np.tanh(12 * distance) + 0.5 * np.exp(-((distance / 0.012) ** 2))  # get close
+                  + held + 2 * height                                                    # grasp and lift
+                  + 3 * (height == 1) * home + self.success                              # bring it to the middle
+                  - 0.05 * (action**2).sum(1) - 0.05 * ((action - self.previous) ** 2).sum(1) - 0.2 * pushing)  # gently
         self.previous[:] = action
 
         self.time += 1
@@ -165,7 +169,7 @@ class Pick:
 
 
 def features(command, tip, rotation, sight, previous, time):
-    """What the policy sees. src/pick.cpp builds the same list."""
+    """What the policy sees. src/picker.cpp builds the same list."""
     block = np.concatenate([sight[:, :2], np.full((len(sight), 1), 0.0075)], 1)
     towards = block - tip
     local = (rotation.transpose(0, 2, 1) @ towards[:, :, None])[:, :, 0]
@@ -179,7 +183,7 @@ def main():
     options.add_argument("--minutes", type=float, default=60)
     options.add_argument("--arms", type=int, default=512)
     options.add_argument("--start", help="go on from this file")
-    options.add_argument("--save", default="pick.pt")
+    options.add_argument("--save", default=str(Path(__file__).parents[1] / "policies/pick.pt"))
     options = options.parse_args()
 
     torch.manual_seed(0)
@@ -189,15 +193,19 @@ def main():
         agent.load_state_dict(torch.load(options.start))
     history = []
 
+    def save():
+        torch.save(agent.state_dict(), options.save)
+        network.save(agent.policy, Path(options.save).with_suffix(".net"))  # for src/picker.cpp
+
     def report(step, seconds, agent, reward):
         history.append(reward)
         if len(history) % 25 == 0:
             lifted, home = np.mean(env.finished[-4096:] or [[0, 0]], 0)
             print(f"{seconds / 60:5.1f} min  {step / 1e6:5.1f}M steps  reward {np.mean(history[-25:]):.3f}  lifted {lifted:.1%}  brought home {home:.1%}", flush=True)
-            torch.save(agent.state_dict(), options.save)
+            save()
 
     ppo.train(env, agent, options.minutes, report)
-    torch.save(agent.state_dict(), options.save)
+    save()
 
 
 if __name__ == "__main__":

@@ -13,9 +13,10 @@
 //   --video file     record a video instead of opening a window
 //   --headless       no window
 //   --webcam         draw what a webcam would see, for the programs in vision/
+//   --crooked        pretend that every horn is up to 2.5 degrees off
 class Arm {
  public:
-  Arm(int argc, char** argv, const std::string& scene = "scene.xml");
+  Arm(int argc, char** argv, const std::string& scene = "cubes.xml");
   ~Arm();
   Arm(const Arm&) = delete;
   Arm& operator=(const Arm&) = delete;
@@ -25,10 +26,13 @@ class Arm {
   void hold(double seconds) { move(q, seconds); }
   void wait(const std::string& message);  // for Enter. Skipped without --real
 
+  void film(double x, double z, double distance, double angle);  // where the window looks from
+
   bool real() const { return nano_ != nullptr; }
-  const double* site(const char* name) const;
-  const double* body(const char* name) const;
-  void place(const char* body, double x, double y, double yaw = 0);  // puts a simulated thing on the table
+  Nano& nano() { return *nano_; }
+  const double* site(const std::string& name) const;
+  const double* body(const std::string& name) const;
+  void place(const std::string& body, double x, double y, double yaw = 0);  // puts a simulated thing on the table
 
   Joints q = kHome;               // the last command
   std::array<bool, 7> broken{};  // joints that ignore commands from now on
@@ -43,6 +47,7 @@ class Arm {
   void park();
 
   std::unique_ptr<Nano> nano_;
+  Joints sent_{}, crooked_{};
   std::chrono::steady_clock::time_point next_;
   bool paced_ = true;
   bool parking_ = false;

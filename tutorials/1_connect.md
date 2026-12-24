@@ -53,6 +53,6 @@ cmake -B build && cmake --build build -j
 build/check
 ```
 
-`check` should end with four times `ok`. The first build takes about five minutes.
+`check` should say `ok` five times. The first build takes about five minutes.
 
 Next: [calibrate](2_calibrate.md).

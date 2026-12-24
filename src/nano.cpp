@@ -10,6 +10,10 @@
 #include "fail.h"
 
 namespace {
+// The same as in firmware/arm/arm.ino.
+constexpr int kServoJoint[9] = {0, 1, 1, 2, 2, 3, 4, 5, 6};
+constexpr double kReferenceStep[7] = {45, -45, 45, 45, -45, 45, 45};  // degrees between the two reference angles
+
 std::string find_port() {
   for (const char* name : {"/dev/ttyUSB0", "/dev/ttyUSB1", "/dev/ttyACM0", "/dev/ttyACM1"})
     if (std::filesystem::exists(name)) return name;
@@ -69,6 +73,20 @@ void Nano::send(const Joints& q) {
   std::string line = "q";
   for (double angle : q) line += " " + std::to_string(std::lround(angle / kDeg * 10));
   write_line(line);
+}
+
+void Nano::correct(int joint, double angle) {
+  std::istringstream answer(ask("?"));
+  std::string word;
+  for (int i = 0; i < 9; i++) answer >> word;
+  for (int servo = 0; servo < 9; servo++) {
+    int first, second;
+    answer >> first >> second;
+    if (kServoJoint[servo] != joint) continue;
+    const double turn = angle / kDeg * (second - first) / kReferenceStep[joint];
+    ask("c " + std::to_string(servo) + " " + std::to_string(std::lround(first - turn)) + " " + std::to_string(std::lround(second - turn)));
+  }
+  ask("s");
 }
 
 Joints Nano::pose() {

@@ -1,6 +1,7 @@
 // The arm brings its hand to a point in a webcam picture, however broken it is. It isn't told where the webcam
 // stands, how long its bones are or which servos work. It finds out: see docs/adapt.md.
-// Keys 1 to 6 break a joint, or mend it. With the real arm, run vision/touch.py and click in the picture.
+// Keys 1 to 6 break a joint, or mend it. Or name them:  touch shoulder wrist
+// With the real arm, run vision/touch.py and click in the picture.
 #include <algorithm>
 #include <cmath>
 #include <cstdio>
@@ -53,10 +54,16 @@ int main(int argc, char** argv) {
   Recurrent policy(POLICY_DIR "adapt.net");
   Messages messages;
   std::mt19937 random(std::random_device{}());
-  const int goals = arm.args.empty() ? 1000000 : std::stoi(arm.args[0]);
+  int goals = 1000000;
+  std::vector<int> breaks;
+  for (const std::string& word : arm.args) {
+    const auto joint = std::find(std::begin(kNames), std::end(kNames), word);
+    if (joint != std::end(kNames)) breaks.push_back(int(joint - kNames));
+    else goals = std::stoi(word);
+  }
   const Webcam webcam(random);
   Spot hand{}, goal{};
-  bool seen = !arm.real();
+  int unseen = 1000;  // decisions since the webcam last said something
 
   // Places it can reach.
   Ik ik(arm.model);
@@ -65,7 +72,7 @@ int main(int argc, char** argv) {
     while (true) {
       Joints q = kHome;
       for (int j = 0; j < 6; j++)
-        q[j] = arm.broken[j] ? arm.data->ctrl[j] : std::clamp(q[j] + away(random), kLowest[j], kHighest[j]);
+        q[j] = arm.broken[j] ? arm.data->qpos[j] : std::clamp(q[j] + away(random), kLowest[j], kHighest[j]);
       const auto place = ik.forward(q).position;
       if (place[2] < 0.06 || place[0] < 0.05) continue;
       if (!arm.real()) arm.marks = {{place, place, 0.007, {0.9f, 0.2f, 0.2f, 1}}};
@@ -74,11 +81,14 @@ int main(int argc, char** argv) {
   };
 
   arm.move(kHome, 1);
+  for (int joint : breaks) arm.broken[joint] = true;
   Joints command = arm.q;
   std::vector<float> action(6, 0);
   std::array<bool, 7> held{};
   for (int step = 0; step <= goals * kGoal; step++) {
+    unseen++;
     if (!arm.real()) {
+      unseen = 0;
       hand = webcam.see(arm.site("tip"));
       if (step && step % kGoal == 0) std::printf("%.0f mm off\n", 1000 * webcam.metres(hand, goal, arm.site("tip")));
       if (step % kGoal == 0) goal = pretend_goal();
@@ -86,14 +96,16 @@ int main(int argc, char** argv) {
     for (std::istringstream line; messages.next(line);) {
       std::string what;
       Spot h, g;
-      if (line >> what >> h[0] >> h[1] >> g[0] >> g[1] && what == "touch") hand = h, goal = g, seen = true;
+      if (line >> what >> h[0] >> h[1] >> g[0] >> g[1] && what == "touch") hand = h, goal = g, unseen = 0;
     }
-    if (seen) {
+    if (unseen < 5) {
       std::vector<float> x = {float(hand[0]), float(hand[1]), float(goal[0]), float(goal[1]), float(goal[0] - hand[0]), float(goal[1] - hand[1])};
       for (int j = 0; j < 6; j++) x.push_back(command[j] - kHome[j]);
       x.insert(x.end(), action.begin(), action.end());
       x.push_back(std::min(step, kAttempt) / float(kAttempt));
       action = policy(x);
+    } else {
+      std::fill(action.begin(), action.end(), 0);  // it can't see, so it stops
     }
     const Joints before = command;
     for (int j = 0; j < 6; j++) command[j] = std::clamp(command[j] + kSpeed * action[j], kLowest[j], kHighest[j]);
@@ -108,5 +120,8 @@ int main(int argc, char** argv) {
         if (pressed && !held[j]) arm.broken[j] = !arm.broken[j];
         held[j] = pressed;
       }
+    arm.caption = "";
+    for (int j = 0; j < 6; j++)
+      if (arm.broken[j]) arm.caption += (arm.caption.empty() ? "dead: " : ", ") + std::string(kNames[j]);
   }
 }

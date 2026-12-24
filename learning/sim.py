@@ -22,6 +22,7 @@ def load(scene, timestep=0.004):
     for mesh in list(spec.meshes):
         spec.delete(mesh)
     spec.option.timestep = timestep
+    spec.option.noslip_iterations = 0  # only matters when something is held for long
     return spec.compile()
 
 
