@@ -206,7 +206,10 @@ def main():
                   f"lifted {lifted:.1%}  brought home {home:.1%}", flush=True)
             save()
 
-    ppo.train(env, agent, options.minutes, report, rate=2e-4 if options.start else 1e-3)
+    if options.start:  # careful with what it already knows
+        ppo.train(env, agent, options.minutes, report, rate=2e-4, curiosity=0)
+    else:
+        ppo.train(env, agent, options.minutes, report)
     save()
 
 

@@ -23,7 +23,7 @@ class Agent(nn.Module):
         return self.critic(everything).squeeze(-1)
 
 
-def train(env, agent, minutes, report, horizon=16, epochs=3, batches=4, gamma=0.97, trace=0.95, clip=0.2, target_kl=0.012, rate=1e-3):
+def train(env, agent, minutes, report, horizon=16, epochs=3, batches=4, gamma=0.97, trace=0.95, clip=0.2, target_kl=0.012, rate=1e-3, curiosity=0.003):
     optimiser = torch.optim.Adam(agent.parameters(), lr=rate)
     seen, everything = env.reset()
     start, step = time.time(), 0
@@ -59,7 +59,7 @@ def train(env, agent, minutes, report, horizon=16, epochs=3, batches=4, gamma=0.
                 ratio = (log - L[i]).exp()
                 policy_loss = -torch.min(ratio * A_hat[i], ratio.clamp(1 - clip, 1 + clip) * A_hat[i]).mean()
                 value_loss = nn.functional.smooth_l1_loss(agent.value(E[i]), returns[i])
-                loss = policy_loss + value_loss - 0.003 * chance.entropy().sum(-1).mean()
+                loss = policy_loss + value_loss - curiosity * chance.entropy().sum(-1).mean()
                 optimiser.zero_grad()
                 loss.backward()
                 nn.utils.clip_grad_norm_(agent.parameters(), 1.0)
