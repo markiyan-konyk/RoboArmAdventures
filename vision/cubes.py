@@ -29,6 +29,12 @@ class Camera:
         self.back = np.linalg.inv(flat)
 
     @classmethod
+    def load(cls):
+        if not FILE.exists():
+            raise SystemExit("The webcam doesn't know the table yet. Run python vision/cubes.py --learn first.")
+        return cls(**np.load(FILE))
+
+    @classmethod
     def learn(cls, table, picture, size):
         """From points on the table and where they showed up."""
         width, height = size
@@ -132,9 +138,7 @@ def learn(options):
 
 
 def watch(options):
-    if not FILE.exists():
-        raise SystemExit("The webcam doesn't know the table yet. Run this with --learn first.")
-    camera, allowed = Camera(**np.load(FILE)), None
+    camera, allowed = Camera.load(), None
     network = Network() if options.network else None
     for frame in link.frames(options.camera, options.blind):
         if allowed is None:

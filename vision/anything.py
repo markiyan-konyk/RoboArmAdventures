@@ -11,14 +11,14 @@ import numpy as np
 from ultralytics import YOLOE
 
 import link
-from cubes import FILE, Camera
+from cubes import Camera
 
 BIGGEST = 0.045  # metres. The gripper doesn't open wider
 
 parser = link.options(__doc__)
 parser.add_argument("what", nargs="+", help="what to look for, in a few words")
 options = parser.parse_args()
-camera = Camera(**np.load(FILE))
+camera = Camera.load()
 with chdir(Path(__file__).parent / "models"):  # where it puts what it downloads
     model = YOLOE("yoloe-26s-seg.pt")
     model.set_classes(options.what)

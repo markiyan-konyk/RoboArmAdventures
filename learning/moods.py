@@ -123,9 +123,10 @@ def judge(net, motion, mood, source):
             x = generate(net, past, known, one_hot)
             past, known = x[:, -PAST:], torch.ones_like(known)
         guess = judge(x.flatten(1)).argmax(1)
-        print(f"moods recognised: people in new recordings {people:.0%}, arm {(guess == told).float().mean():.0%}, by chance {1 / len(MOODS):.0%}")
+        arm = (guess == told).float()
+        print(f"moods recognised: people in new recordings {people:.0%}, arm {arm.mean():.0%}, by chance {1 / len(MOODS):.0%}")
         for k, name in enumerate(MOODS):
-            print(f"  {name:8s} {(guess[told == k] == k).float().mean():.0%}")
+            print(f"  {name:8s} {arm[told == k].mean():.0%}")
 
 
 def main():

@@ -6,10 +6,9 @@ import sys
 import time
 from pathlib import Path
 
-import numpy as np
 
 import link
-from cubes import FILE, Camera
+from cubes import Camera
 
 sys.path.append(str(Path(__file__).resolve().parents[1] / "learning"))
 from lerobot_test import ZOOM, Trained
@@ -19,7 +18,7 @@ parser = link.options(__doc__)
 parser.add_argument("folder")
 parser.add_argument("--task", default="pick up the red cube", help="what to tell it")
 options = parser.parse_args()
-camera, policy = Camera(**np.load(FILE)), Trained(options.folder)
+camera, policy = Camera.load(), Trained(options.folder)
 pictures = link.frames(options.camera, options.blind)
 
 
