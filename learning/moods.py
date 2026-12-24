@@ -49,12 +49,14 @@ def recordings(folder):
 
 
 def windows(folder):
-    motions, moods = [], []
-    for mood, motion in recordings(folder):
+    """Every piece of motion, its mood and the recording it's from."""
+    motions, moods, sources = [], [], []
+    for k, (mood, motion) in enumerate(recordings(folder)):
         for start in range(len(motion) - PAST - FUTURE + 1):
             motions.append(motion[start:start + PAST + FUTURE])
             moods.append(mood)
-    return torch.tensor(np.array(motions)).float(), torch.tensor(moods)
+            sources.append(k // 2)  # a recording and its mirror image belong together
+    return torch.tensor(np.array(motions)).float(), torch.tensor(moods), torch.tensor(sources)
 
 
 def inputs(noisy, past, known, mood, time):
@@ -100,9 +102,9 @@ def train(net, motion, mood, minutes):
     return slow.module
 
 
-def judge(net, motion, mood, spread):
-    """A second network learns to tell the moods apart on real people. How often does it recognise the arm's?"""
-    test = torch.arange(len(motion)) // 200 % 5 == 0
+def judge(net, motion, mood, source):
+    """A second network learns to tell the moods apart on recordings of people. How often does it recognise the arm's?"""
+    test = source % 5 == 0  # recordings it doesn't get to see
     judge = network.mlp(CHANNELS * FUTURE, len(MOODS), (128, 64), 0.1)
     optimiser = torch.optim.AdamW(judge.parameters(), lr=1e-3, weight_decay=0.05)
     real, train_on = motion[:, PAST:].flatten(1), torch.nonzero(~test)[:, 0]
@@ -121,7 +123,7 @@ def judge(net, motion, mood, spread):
             x = generate(net, past, known, one_hot)
             past, known = x[:, -PAST:], torch.ones_like(known)
         guess = judge(x.flatten(1)).argmax(1)
-        print(f"moods recognised: people {people:.0%}, arm {(guess == told).float().mean():.0%}, by chance {1 / len(MOODS):.0%}")
+        print(f"moods recognised: people in new recordings {people:.0%}, arm {(guess == told).float().mean():.0%}, by chance {1 / len(MOODS):.0%}")
         for k, name in enumerate(MOODS):
             print(f"  {name:8s} {(guess[told == k] == k).float().mean():.0%}")
 
@@ -134,12 +136,12 @@ def main():
     options = options.parse_args()
 
     torch.manual_seed(0)
-    motion, mood = windows(options.data)
+    motion, mood, source = windows(options.data)
     mean, spread = motion.mean((0, 1)), motion.std((0, 1))
     motion = (motion - mean) / spread
     print(f"{len(motion)} pieces of motion, {len(MOODS)} moods")
     net = train(network.mlp(INPUTS, CHANNELS * FUTURE, HIDDEN), motion, mood, options.minutes)
-    judge(net, motion, mood, spread)
+    judge(net, motion, mood, source)
     network.save(net, options.save, [*mean, *spread])
 
 

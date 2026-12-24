@@ -39,6 +39,10 @@ def options(description):
 def frames(camera, blind=False, title="webcam"):
     """Yields pictures until you press q. Whatever is drawn on them shows up in the window."""
     capture = None if camera == "sim" else cv2.VideoCapture(int(camera) if camera.isdigit() else camera)
+    if camera.isdigit():
+        for setting, value in ((cv2.CAP_PROP_FOURCC, cv2.VideoWriter.fourcc(*"MJPG")), (cv2.CAP_PROP_FRAME_WIDTH, 1280),
+                               (cv2.CAP_PROP_FRAME_HEIGHT, 720), (cv2.CAP_PROP_BUFFERSIZE, 1)):
+            capture.set(setting, value)
     still = None
     while True:
         if capture is None:

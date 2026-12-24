@@ -55,14 +55,14 @@ Any program with `--webcam` draws what a webcam would see. The programs in `visi
 
 The programs in `vision/` talk to the ones in `demos/` over UDP on port 5005, one line each:
 
-| Line | Who listens |
-|---|---|
-| `cubes red 0.11 0.02 0.3 blue …` | `sort`, `friend` |
-| `look 0.2 0.1` | `alive`, `friend` |
-| `mood happy` | `alive`, `friend` |
-| `hand 0.13 0 0.12 0.4 0 0.3` | `follow` |
-| `joints 0 1.7 -1.5 0 -0.6 0 0.3` | `follow` |
-| `touch 0.1 0.2 -0.3 0.4` | `touch` |
-| `do nod`, `do give red`, `do put red left` | `friend` |
+| Line | Numbers | Who listens |
+|---|---|---|
+| `cubes red 0.11 0.02 0.3 blue …` | for each cube: forward, left, turned | `pick`, `sort`, `friend` |
+| `look 0.2 0.1` | how far to the left and up to look | `alive`, `friend` |
+| `mood happy` | | `alive`, `friend` |
+| `hand 0.13 0 0.12 0.4 0 0.3` | forward, left, up, pitch, roll, opening | `follow` |
+| `joints 0 1.7 -1.5 0 -0.6 0 0.3` | the seven joints | `follow` |
+| `touch 0.1 0.2 -0.3 0.4` | the cube and the goal, right and up from the middle of the picture, in half heights | `touch` |
+| `do nod`, `do give red`, `do put red left` | | `friend` |
 
-The first two after the name are always sideways and up in the picture, or forward and left on the table.
+Metres and radians.

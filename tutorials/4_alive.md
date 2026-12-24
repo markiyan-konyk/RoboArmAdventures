@@ -35,6 +35,8 @@ source venv/bin/activate
 python vision/look.py
 ```
 
+Press q in the picture to stop. It's the same for everything in `vision/`.
+
 If the webcam isn't right behind the arm, say where it is from the middle of the base,
 in metres forward, left and up: `--at 0 0.3 0.2`.
 

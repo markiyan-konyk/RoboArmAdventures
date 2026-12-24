@@ -1,6 +1,6 @@
 # 3. Move
 
-Every program shows the simulated arm. Add `--real` and the real one does the same thing.
+Every program shows the simulated arm. Add `--real` and the real one gets the same commands.
 Try it without first.
 
 ## Drive it
@@ -63,3 +63,5 @@ Too short or too far? Change the number and leave the mug where it is.
 | `--real /dev/ttyUSB1` | on another port |
 | `--video arm.mp4` | record a video instead of opening a window |
 | `--headless` | no window |
+| `--crooked` | pretend that every horn is up to 2.5° off |
+| `--webcam` | draw what a webcam would see ([why](../docs/camera.md)) |
