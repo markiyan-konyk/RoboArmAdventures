@@ -24,9 +24,22 @@ void solve(Hand& hand, int blocks, int from, int to) {
   solve(hand, blocks - 1, spare, to);
 }
 
+// The arm stacks the real blocks itself, so they stand exactly where it expects them.
+void load(Arm& arm, Hand& hand) {
+  height[0] = 0;
+  for (const std::string block : {"longest", "middle", "shortest"}) {
+    hand.grip(Hand::kOpen, 0.3);
+    hand.swing(above_table(kReach, 0, kGrip), 1.5);
+    arm.wait("Put the " + block + " block between the fingers, pointing at the base.");
+    hand.grip(Hand::kClosed, 0.5);
+    hand.put(kReach * std::cos(kSpread), kReach * std::sin(kSpread), height[0]++ * kBlock + kGrip, kSpread);
+  }
+}
+
 int main(int argc, char** argv) {
   Arm arm(argc, argv, "hanoi.xml");
   Hand hand(arm);
+  if (arm.real()) load(arm, hand);
   solve(hand, 3, 0, 2);
   arm.move(kHome, 1.5);
   arm.hold(1);

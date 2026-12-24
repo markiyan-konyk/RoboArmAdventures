@@ -75,7 +75,7 @@ void Arm::step(const Joints& goal) {
   Joints sent;
   for (size_t j = 0; j < q.size(); j++) {
     q[j] = std::clamp(goal[j], kLowest[j], kHighest[j]);
-    if (!broken[j]) data->ctrl[j] = q[j];
+    if (!broken[j]) data->ctrl[j] += std::clamp(q[j] - data->ctrl[j], -kFastest, kFastest);
     sent[j] = data->ctrl[j];
   }
   if (nano_) nano_->send(sent);

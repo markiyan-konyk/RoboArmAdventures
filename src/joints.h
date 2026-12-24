@@ -5,7 +5,8 @@
 using Joints = std::array<double, 7>;
 
 constexpr double kDeg = 3.14159265358979 / 180;
-constexpr double kTick = 0.02;  // seconds between commands
+constexpr double kTick = 0.02;           // seconds between commands
+constexpr double kFastest = 6 * kDeg;    // what the Nano allows in one tick
 
 constexpr Joints degrees(Joints q) {
   for (double& angle : q) angle *= kDeg;

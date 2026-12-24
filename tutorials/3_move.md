@@ -36,8 +36,7 @@ build/draw HELLO --real
 build/hanoi --real
 ```
 
-You need three blocks, **12 mm high and 12 mm wide**, and 36, 27 and 18 mm long.
-Stack them where the simulation shows them: 112 mm from the middle of the base, 34° to the left, longest at the bottom.
+Print `robot/hanoi.stl`. The arm asks for the blocks one by one and stacks them itself before it starts.
 
 ## Stay still
 
@@ -46,6 +45,15 @@ build/steady --real
 ```
 
 The arm moves around, its fingertips don't.
+
+## Throw
+
+```
+build/toss 280 --real
+```
+
+Put a mug 280 mm ahead of the middle of the base. The arm asks for a cube (`robot/cube.stl`) and throws it in.
+Too short or too far? Change the number and leave the mug where it is.
 
 ## Options
 

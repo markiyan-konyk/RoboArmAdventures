@@ -1,0 +1,4 @@
+mujoco==4.2.0
+numpy
+opencv-python
+torch

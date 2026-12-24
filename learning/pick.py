@@ -122,6 +122,10 @@ class Pick:
                                      5 * (self.batch.qpos[:, :5] - self.command[:, :5])], 1)
         return torch.from_numpy(seen).float(), torch.from_numpy(everything).float()
 
+    def drive(self, command):
+        """The same as step, for a policy that says where the joints should be."""
+        return self.step(torch.from_numpy((command - self.command) / SPEED))
+
     def step(self, action):
         action = np.clip(action.numpy(), -1, 1).astype(float)
         self.command[:] = np.clip(self.command + SPEED * action, self.lowest, self.highest)
@@ -154,7 +158,8 @@ class Pick:
         done = self.time >= STEPS
         if done.any():
             who = np.flatnonzero(done)
-            self.finished += self.success[who].tolist()
+            lifted = held & (block[:, 2] - self.size > 0.03)
+            self.finished += np.stack([lifted, self.success], 1)[who].tolist()
             self.restart(who)
         return *self.observe(), torch.from_numpy(0.2 * reward).float(), torch.from_numpy(done)
 
@@ -187,8 +192,8 @@ def main():
     def report(step, seconds, agent, reward):
         history.append(reward)
         if len(history) % 25 == 0:
-            recent = env.finished[-4096:]
-            print(f"{seconds / 60:5.1f} min  {step / 1e6:5.1f}M steps  reward {np.mean(history[-25:]):.3f}  success {np.mean(recent or [0]):.1%}", flush=True)
+            lifted, home = np.mean(env.finished[-4096:] or [[0, 0]], 0)
+            print(f"{seconds / 60:5.1f} min  {step / 1e6:5.1f}M steps  reward {np.mean(history[-25:]):.3f}  lifted {lifted:.1%}  brought home {home:.1%}", flush=True)
             torch.save(agent.state_dict(), options.save)
 
     ppo.train(env, agent, options.minutes, report)
