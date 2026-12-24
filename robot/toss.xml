@@ -1,0 +1,27 @@
+<mujoco>
+  <include file="pick.xml"/>
+  <default>
+    <default class="mug"><geom type="box" size="0.0015 0.0076 0.03" rgba="0.24 0.47 0.75 1" solref="0.004 1"/></default>
+  </default>
+  <worldbody>
+    <body name="mug" mocap="true" pos="0.28 0 0">
+      <geom type="cylinder" size="0.037 0.001" pos="0 0 0.001" rgba="0.24 0.47 0.75 1"/>
+      <geom class="mug" pos="0.03750 0.00000 0.03" euler="0 0 0.0"/>
+      <geom class="mug" pos="0.03465 0.01435 0.03" euler="0 0 22.5"/>
+      <geom class="mug" pos="0.02652 0.02652 0.03" euler="0 0 45.0"/>
+      <geom class="mug" pos="0.01435 0.03465 0.03" euler="0 0 67.5"/>
+      <geom class="mug" pos="0.00000 0.03750 0.03" euler="0 0 90.0"/>
+      <geom class="mug" pos="-0.01435 0.03465 0.03" euler="0 0 112.5"/>
+      <geom class="mug" pos="-0.02652 0.02652 0.03" euler="0 0 135.0"/>
+      <geom class="mug" pos="-0.03465 0.01435 0.03" euler="0 0 157.5"/>
+      <geom class="mug" pos="-0.03750 0.00000 0.03" euler="0 0 180.0"/>
+      <geom class="mug" pos="-0.03465 -0.01435 0.03" euler="0 0 202.5"/>
+      <geom class="mug" pos="-0.02652 -0.02652 0.03" euler="0 0 225.0"/>
+      <geom class="mug" pos="-0.01435 -0.03465 0.03" euler="0 0 247.5"/>
+      <geom class="mug" pos="-0.00000 -0.03750 0.03" euler="0 0 270.0"/>
+      <geom class="mug" pos="0.01435 -0.03465 0.03" euler="0 0 292.5"/>
+      <geom class="mug" pos="0.02652 -0.02652 0.03" euler="0 0 315.0"/>
+      <geom class="mug" pos="0.03465 -0.01435 0.03" euler="0 0 337.5"/>
+    </body>
+  </worldbody>
+</mujoco>

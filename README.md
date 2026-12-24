@@ -1,46 +1,77 @@
-# RoboArmAdventures
+# Robo Arm Adventures
 
-MG90S robot arm: Arduino Nano + PCA9685 servo board.
+![The simulated arm in different moods](media/alive.gif)
 
-## Setup (once)
+A small 3D-printed arm with nine hobby servos, an Arduino Nano and a webcam. The joints have no sensors:
+the arm knows what it asked for, never what it got.
 
-1. Install the Arduino IDE.
-2. Library Manager: install **Adafruit PWM Servo Driver Library**.
-3. Board: **Arduino Nano**. If upload fails, try
-   Tools -> Processor -> **ATmega328P (Old Bootloader)** (common on clones).
+**Status:** the arm is built. Everything on this page works in simulation, and all pictures and numbers are from there.
+The programs have been tested against a simulated Arduino, not yet on the real arm.
 
-## Tests (run in order)
+## Demos
 
-Open each `.ino`, upload, open the Serial Monitor at **9600 baud**,
-line ending **Newline**. Instructions are at the top of each file.
+| | |
+|---|---|
+| ![](media/pick.gif) | ![](media/touch.gif) |
+| **A learned grasp.** Reinforcement learning on arms that are all built a little wrong. [How](docs/pick.md) | **Any broken body.** With dead servos and an unknown webcam, it still reaches the ball. [How](docs/adapt.md) |
+| ![](media/toss.gif) | ![](media/sort.gif) |
+| **Throwing** into a mug that's out of reach. [How](docs/toss.md) | **Sorting** by colour, with a webcam that finds out by itself where the table is. [How](docs/camera.md) |
+| ![](media/moods.gif) | ![](media/draw.gif) |
+| **Moods**, learned from motion capture of actors. [How](docs/moods.md) | **Drawing** words, or a portrait from a photo |
+| ![](media/hanoi.gif) | ![](media/steady.gif) |
+| **Towers of Hanoi** | **Still fingertips** while the arm moves around them |
 
-| # | Sketch | Checks | Pass if |
-|---|--------|--------|---------|
-| 1 | `tests/test1_alive` | Nano works | LED blinks, numbers count up |
-| 2 | `tests/test2_pca` | Nano talks to PCA | prints `Found device at 0x40` |
-| 3 | `tests/test3_servos` | each servo | type `0`..`5`, that servo wiggles. `c` = center all, `x` = all limp |
-| 4 | `tests/test4_feedback` | feedback wire on last servo | type an angle, feedback number changes with angle |
+There are also programs to [pick up whatever you name](tutorials/5_see.md) with a pretrained model,
+to [look at your face and copy your hand](tutorials/4_alive.md),
+to [play rock paper scissors and ask for things](tutorials/9_talk.md), to [measure its crooked joints](docs/camera.md)
+with the webcam, and to make datasets for [LeRobot](tutorials/8_lerobot.md).
 
-## Control
+## Results
 
-`arm_control`: type `joint angle`, e.g. `2 45`. All joints go to 90 on power-up.
+In simulation, 1000 arms with random faults each:
 
-## Wiring
+| | textbook method | learned |
+|---|---|---|
+| lifts a cube, joints up to 2.5° off | 65% | **96%** |
+| reaches a point within 5 seconds, two servos dead | 79% to 90% | **99%** |
 
-| Nano | PCA9685 |
-|------|---------|
-| 5V   | VCC     |
-| GND  | GND     |
-| A4   | SDA     |
-| A5   | SCL     |
+How they were measured is in [pick](docs/pick.md) and [adapt](docs/adapt.md).
 
-- Servos on PCA channels 0..5.
-- Servo power: separate 5V supply on the PCA's V+ / GND terminal (not from the Nano).
-- Feedback wire of the last servo -> Nano **A0**.
+## Try it
 
-## Things to change if your arm is different
+You don't need the arm. On Ubuntu 24.04:
 
-Constants at the top of the sketches:
-- `NUM_SERVOS` / `NUM_JOINTS` (default 6)
-- `FEEDBACK_CHANNEL` (default 5) and `FEEDBACK_PIN` (default A0)
-- Pulse range `500, 2400` in `moveServo` if servos buzz at 0 or 180.
+```
+sudo apt install build-essential cmake git ffmpeg libgl-dev xorg-dev libwayland-dev libxkbcommon-dev
+git clone https://github.com/markiyan-konyk/RoboArmAdventures
+cd RoboArmAdventures
+cmake -B build && cmake --build build -j
+build/alive
+```
+
+## Tutorials
+
+1. [Connect the arm](tutorials/1_connect.md)
+2. [Calibrate](tutorials/2_calibrate.md)
+3. [Move](tutorials/3_move.md): drive, write, throw, Hanoi
+4. [Make it alive](tutorials/4_alive.md): moods, your face, your hand
+5. [See and grab](tutorials/5_see.md): webcam, picking, sorting, portraits
+6. [Break it](tutorials/6_break.md)
+7. [Train your own](tutorials/7_train.md)
+8. [Train with LeRobot](tutorials/8_lerobot.md)
+9. [Play and talk](tutorials/9_talk.md): rock paper scissors, and asking for things
+
+## Inside
+
+| | |
+|---|---|
+| `firmware/` | the Arduino: angles in, servo pulses out ([how](docs/firmware.md)) |
+| `src/` | the C++ library: simulation, kinematics, networks, USB ([how](docs/control.md)) |
+| `demos/`, `tools/` | the programs |
+| `learning/` | training, in Python with PyTorch and MuJoCo |
+| `vision/` | the webcam, in Python with OpenCV |
+| `robot/` | the arm as MuJoCo and URDF models, and parts to print |
+| `policies/` | the trained networks |
+| `archive/` | the first sketches |
+
+C++ runs the arm. Python is only for learning and seeing.

@@ -1,0 +1,21 @@
+name: check
+on: [push, pull_request]
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache@v4
+        with:
+          path: build
+          key: build-${{ hashFiles('CMakeLists.txt') }}
+      - run: sudo apt-get update && sudo apt-get install -y libgl-dev xorg-dev libwayland-dev libxkbcommon-dev
+      - run: cmake -B build && cmake --build build -j4
+      - run: ctest --test-dir build --output-on-failure -R check
+  firmware:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: arduino/setup-arduino-cli@v2
+      - run: arduino-cli core install arduino:avr
+      - run: arduino-cli compile -b arduino:avr:nano firmware/arm

@@ -1,0 +1,9 @@
+- The arm runs on C++. Python only in `learning/` and `vision/`.
+- As few libraries as possible. Short code, short docs, hardly any comments.
+- `docs/` explains how things work. `tutorials/` says what to do, step by step.
+- `robot/` comes from the CAD. Don't hand-edit geometry, masses or frames. Servo guesses are the `servo` and `pair` defaults in `arm.xml`.
+- Metres and radians in code. X forward, Y left, Z up, Z = 0 is the table. All joints at 0: arm straight out, level.
+- Joint order: base, shoulder, elbow, forearm, wrist, tool, gripper. Positive: left, up, up, roll, up, roll, open.
+- The servos give no position feedback.
+- Every program runs in simulation. `--real` sends the same commands to the arm.
+- Run `build/check` before every commit.

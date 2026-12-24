@@ -1,0 +1,130 @@
+<mujoco model="arm">
+  <compiler angle="degree" meshdir="meshes" autolimits="true"/>
+  <option timestep="0.002" integrator="implicitfast" cone="elliptic" impratio="10" noslip_iterations="3"/>
+  <default>
+    <!-- MG90S at 4.8 V. armature, frictionloss and kp are guesses: measure them -->
+    <default class="servo">
+      <joint damping="0.017" armature="0.0005" frictionloss="0.005"/>
+      <position kp="8" dampratio="1" forcerange="-0.176 0.176" inheritrange="1"/>
+      <default class="pair">
+        <joint damping="0.034" armature="0.001" frictionloss="0.01"/>
+        <position kp="16" forcerange="-0.352 0.352"/>
+      </default>
+    </default>
+    <default class="visual"><geom type="mesh" contype="0" conaffinity="0" group="2" mass="0"/></default>
+    <default class="collision"><geom type="box" group="3" mass="0" friction="0.5" solref="0.004 1"/></default>
+  </default>
+  <asset>
+    <mesh file="base.stl"/>
+    <material name="base" rgba=".44 .56 .68 1"/>
+    <mesh file="drawer.stl"/>
+    <material name="drawer" rgba=".95 .76 .31 1"/>
+    <mesh file="shoulder.stl"/>
+    <material name="shoulder" rgba=".94 .49 .17 1"/>
+    <mesh file="upper_arm.stl"/>
+    <material name="upper_arm" rgba=".95 .93 .89 1"/>
+    <mesh file="block.stl"/>
+    <material name="block" rgba=".94 .49 .17 1"/>
+    <mesh file="forearm.stl"/>
+    <material name="forearm" rgba=".95 .93 .89 1"/>
+    <mesh file="hand.stl"/>
+    <material name="hand" rgba=".94 .49 .17 1"/>
+    <mesh file="finger.stl"/>
+    <material name="finger" rgba=".95 .93 .89 1"/>
+    <mesh file="servo.stl"/>
+    <material name="servo" rgba=".36 .38 .41 1"/>
+  </asset>
+  <worldbody>
+    <body name="base_link">
+      <inertial pos="0.0009684 0.0001889 0.0188295" mass="0.14090" fullinertia="0.0001169 0.0001477 0.000212 1.811e-06 -4.924e-07 -3.007e-07"/>
+      <geom class="visual" mesh="base" material="base"/>
+      <geom class="visual" mesh="drawer" material="drawer" pos="0 0 0.0012"/>
+      <geom class="visual" mesh="servo" material="servo" pos="0 0 0.036" quat="0 0 0 1"/>
+      <geom class="collision" pos="0.0012 0 0.021" size="0.0447 0.0377 0.0208"/>
+      <geom class="collision" type="capsule" fromto="0.046 0.037 0.036 0.084 0.037 0.004" size="0.0025"/>
+      <geom class="collision" type="capsule" fromto="0.046 -0.037 0.036 0.084 -0.037 0.004" size="0.0025"/>
+      <geom class="collision" type="capsule" fromto="-0.046 0.037 0.036 -0.084 0.037 0.004" size="0.0025"/>
+      <geom class="collision" type="capsule" fromto="-0.046 -0.037 0.036 -0.084 -0.037 0.004" size="0.0025"/>
+      <geom class="collision" type="capsule" fromto="0.0055 0.04 0.036 0.0055 0.084 0.004" size="0.0025"/>
+      <geom class="collision" type="capsule" fromto="0.0055 -0.04 0.036 0.0055 -0.084 0.004" size="0.0025"/>
+      <body name="shoulder_link" pos="0 0 0.042">
+        <inertial pos="-1e-07 0 0.0080575" mass="0.01900" fullinertia="4.609e-06 4.769e-06 6.19e-06 4.985e-12 -4.619e-12 -1.187e-13"/>
+        <joint name="base" class="servo" axis="0 0 1" range="-90 90"/>
+        <geom class="visual" mesh="shoulder" material="shoulder"/>
+        <geom class="collision" type="cylinder" pos="0 0 0.0038" size="0.03 0.0034"/>
+        <geom class="collision" pos="0 0 0.02" size="0.014 0.0114 0.014"/>
+        <body name="upper_arm_link" pos="0 0 0.0215">
+          <inertial pos="0.0375 0 -0.000271" mass="0.07460" fullinertia="5.52e-05 7.21e-05 0.0001243 7.417e-13 -4.601e-13 8.579e-14"/>
+          <joint name="shoulder" class="pair" axis="0 -1 0" range="5 175"/>
+          <geom class="visual" mesh="upper_arm" material="upper_arm"/>
+          <geom class="visual" mesh="servo" material="servo" pos="0 0.02245 0" quat="0 0 -0.707107 0.707107"/>
+          <geom class="visual" mesh="servo" material="servo" pos="0 -0.02245 0" quat="0 0 0.707107 0.707107"/>
+          <geom class="visual" mesh="servo" material="servo" pos="0.075 0.02245 0" quat="0.707107 0.707107 0 0"/>
+          <geom class="visual" mesh="servo" material="servo" pos="0.075 -0.02245 0" quat="0.707107 -0.707107 0 0"/>
+          <geom class="collision" pos="0.0375 0 0" size="0.0149 0.02245 0.0096"/>
+          <geom class="collision" pos="0.0375 0.02035 0" size="0.0505 0.0021 0.0095"/>
+          <geom class="collision" pos="0.0375 -0.02035 0" size="0.0505 0.0021 0.0095"/>
+          <geom class="collision" pos="0.0055 0.0317 0" size="0.0115 0.0095 0.0061"/>
+          <geom class="collision" pos="0.0055 -0.0317 0" size="0.0115 0.0095 0.0061"/>
+          <geom class="collision" pos="0.0695 0.0317 0" size="0.0115 0.0095 0.0061"/>
+          <geom class="collision" pos="0.0695 -0.0317 0" size="0.0115 0.0095 0.0061"/>
+          <body name="elbow_link" pos="0.075 0 0">
+            <inertial pos="0.005588 0 0.0038052" mass="0.02590" fullinertia="3.093e-06 3.669e-06 2.737e-06 3.064e-13 -9.871e-08 -4.447e-12"/>
+            <joint name="elbow" class="pair" axis="0 -1 0" range="-105 0"/>
+            <geom class="visual" mesh="block" material="block"/>
+            <geom class="visual" mesh="servo" material="servo" pos="0.0115 0 0" quat="0.707107 0 0.707107 0"/>
+            <geom class="collision" pos="0.005 0 0.003" size="0.0125 0.0114 0.014"/>
+            <body name="forearm_link" pos="0.0175 0 0">
+              <inertial pos="0.0270846 -0.0118938 0.0007185" mass="0.03090" fullinertia="1.294e-05 8.853e-06 1.93e-05 3.702e-06 4.858e-09 -2.787e-07"/>
+              <joint name="forearm" class="servo" axis="1 0 0" range="-90 90"/>
+              <geom class="visual" mesh="forearm" material="forearm" quat="0 1 0 0"/>
+              <geom class="visual" mesh="servo" material="servo" pos="0.0425 -0.02245 0" quat="0.707107 -0.707107 0 0"/>
+              <geom class="collision" type="cylinder" pos="0.0038 0 0" size="0.017 0.0038" euler="0 90 0"/>
+              <geom class="collision" pos="0.03 -0.02035 0.0015" size="0.024 0.0021 0.011"/>
+              <geom class="collision" pos="0.026 0.0187 0.0015" size="0.025 0.0021 0.011"/>
+              <geom class="collision" pos="0.037 -0.0317 0" size="0.0115 0.0095 0.0061"/>
+              <body name="wrist_link" pos="0.0425 0 0">
+                <inertial pos="0.005588 0 0.0038052" mass="0.02590" fullinertia="3.093e-06 3.669e-06 2.737e-06 3.064e-13 -9.871e-08 -4.447e-12"/>
+                <joint name="wrist" class="servo" axis="0 -1 0" range="-105 65"/>
+                <geom class="visual" mesh="block" material="block"/>
+                <geom class="visual" mesh="servo" material="servo" pos="0.0115 0 0" quat="0.707107 0 0.707107 0"/>
+                <geom class="collision" pos="0.005 0 0.003" size="0.0125 0.0114 0.014"/>
+                <body name="hand_link" pos="0.0175 0 0">
+                  <inertial pos="0.0255791 0.0048075 -0.0093962" mass="0.02790" fullinertia="5.505e-06 9.739e-06 9.652e-06 5.787e-07 5.212e-07 1.101e-06"/>
+                  <joint name="tool" class="servo" axis="1 0 0" range="-90 90"/>
+                  <geom class="visual" mesh="hand" material="hand"/>
+                  <geom class="visual" mesh="servo" material="servo" pos="0.0265 0.015 -0.0106" quat="0.707107 0 0 0.707107"/>
+                  <geom class="collision" type="cylinder" pos="0.0038 0 0" size="0.017 0.0038" euler="0 90 0"/>
+                  <geom class="collision" pos="0.042 -0.0062 -0.0038" size="0.034 0.003 0.0068"/>
+                  <geom class="collision" pos="0.063 -0.0058 0.0055" size="0.013 0.0026 0.0025"/>
+                  <geom class="collision" pos="0.023 0.009 -0.0076" size="0.014 0.017 0.003"/>
+                  <geom class="collision" pos="0.0265 0.0095 -0.02" size="0.0061 0.0115 0.009"/>
+                  <site name="grip" pos="0.063 0.0048 0.0015" size="0.002"/>
+                  <site name="tip" pos="0.076 0.0028 0.0017" size="0.002"/>
+                  <site name="camera" pos="0.0076 0 0" size="0.002"/>
+                  <body name="finger_link" pos="0.0265 0.015 -0.0046">
+                    <inertial pos="0.0168353 -0.0044707 0.0044639" mass="0.00700" fullinertia="4.246e-07 2.059e-06 2.38e-06 5.756e-07 -6.995e-08 2.926e-08"/>
+                    <joint name="gripper" class="servo" axis="0 0 1" range="0 50"/>
+                    <geom class="visual" mesh="finger" material="finger"/>
+                    <geom class="collision" type="cylinder" pos="0 0 0.0038" size="0.0118 0.0038"/>
+                    <geom class="collision" pos="0.0359 -0.0124 0.0063" size="0.0134 0.0025 0.0063" euler="0 0 -14"/>
+                    <geom class="collision" pos="0.017 -0.003 0.0038" size="0.013 0.005 0.0038" euler="0 0 -24"/>
+                  </body>
+                </body>
+              </body>
+            </body>
+          </body>
+        </body>
+      </body>
+    </body>
+  </worldbody>
+  <actuator>
+    <position name="base" joint="base" class="servo"/>
+    <position name="shoulder" joint="shoulder" class="pair"/>
+    <position name="elbow" joint="elbow" class="pair"/>
+    <position name="forearm" joint="forearm" class="servo"/>
+    <position name="wrist" joint="wrist" class="servo"/>
+    <position name="tool" joint="tool" class="servo"/>
+    <position name="gripper" joint="gripper" class="servo"/>
+  </actuator>
+</mujoco>
