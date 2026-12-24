@@ -31,25 +31,30 @@ void scatter(Arm& arm) {
 
 std::vector<Cube> look(Arm& arm, Messages& messages) {
   std::vector<Cube> cubes;
-  std::istringstream line;
-  std::string word;
   arm.move(kAside, 1);
   arm.hold(0.6);
+  if (!arm.watched()) {
+    for (const std::string& name : loose(arm)) {
+      const double *at = arm.body(name), *r = arm.data->xmat + 3 * (at - arm.data->xpos);
+      cubes.push_back({name, at[0], at[1], std::atan2(r[3], r[0])});
+    }
+    return cubes;
+  }
+
+  // The first answer may still be about a moment ago, so it takes the second one.
+  std::istringstream line;
   while (messages.next(line)) {
   }
-  for (int i = 0; i < 50; i++) {
+  int heard = 0;
+  for (const auto start = std::chrono::steady_clock::now();
+       heard < 2 && std::chrono::steady_clock::now() - start < std::chrono::seconds(10);) {
     arm.hold(kTick);
-    if (!messages.next(line) || !(line >> word) || word != "cubes") continue;
-    for (Cube cube; line >> cube.colour >> cube.x >> cube.y >> cube.yaw;) cubes.push_back(cube);
-    return cubes;
+    std::string word;
+    if (messages.next(line) && line >> word && word == "cubes") heard++;
   }
-  if (arm.real()) {
+  if (heard < 2)
     std::puts("I can't see. Is vision/cubes.py running?");
-    return cubes;
-  }
-  for (const std::string& name : loose(arm)) {
-    const double *at = arm.body(name), *r = arm.data->xmat + 3 * (at - arm.data->xpos);
-    cubes.push_back({name, at[0], at[1], std::atan2(r[3], r[0])});
-  }
+  else
+    for (Cube cube; line >> cube.colour >> cube.x >> cube.y >> cube.yaw;) cubes.push_back(cube);
   return cubes;
 }

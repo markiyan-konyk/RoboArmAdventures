@@ -21,7 +21,8 @@ The programs have been tested against a simulated Arduino, not yet on the real a
 | ![](media/hanoi.gif) | ![](media/steady.gif) |
 | **Towers of Hanoi** | **Still fingertips** while the arm moves around them |
 
-There are also programs to [look at your face and copy your hand](tutorials/4_alive.md),
+There are also programs to [pick up whatever you name](tutorials/5_see.md) with a pretrained model,
+to [look at your face and copy your hand](tutorials/4_alive.md),
 to [play rock paper scissors and ask for things](tutorials/9_talk.md), to [measure its crooked joints](docs/camera.md)
 with the webcam, and to make datasets for [LeRobot](tutorials/8_lerobot.md).
 

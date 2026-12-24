@@ -37,6 +37,12 @@ It also says how sure it is, and unsure answers are dropped.
 On 1000 new tables it's 1.5 mm and 2° off in the middle case, and 98% of its answers are within 5 mm.
 That's on simulated pictures. Real ones will be harder.
 
+## Anything you name
+
+`vision/anything.py "yellow eraser"` uses a pretrained model, [YOLOE](https://arxiv.org/abs/2503.07465), that finds things from their name.
+The outline goes through the map to the table, and the learned grasp gets the middle and the direction, as if it was a cube.
+In simulation it picked up the "orange cube" three times out of three. That's all the testing it has had.
+
 ## Measuring the arm
 
 `vision/measure.py` finds out how crooked the horns are. The arm holds a cube and goes through thirty

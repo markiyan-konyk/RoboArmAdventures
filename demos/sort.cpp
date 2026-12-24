@@ -1,5 +1,5 @@
 // Sorts coloured cubes: warm colours to the left, cold ones to the right.
-// vision/cubes.py says where they are. Without it, the simulation tells.
+// With --real or --webcam, vision/cubes.py says where they are.
 #include <cmath>
 #include <cstdio>
 #include <map>

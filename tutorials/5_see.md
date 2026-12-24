@@ -37,6 +37,19 @@ Is the colour hard to see? Then let the network look: `python vision/cubes.py --
 
 No webcam yet? Say where the cube is: `build/pick 110 0 0 --real` means 110 mm ahead, 0 to the left, not turned.
 
+## Pick up whatever you name
+
+```
+pip install ultralytics
+python vision/anything.py "yellow eraser"
+```
+```
+build/pick 5 --real
+```
+
+The first time it downloads a pretrained model, about 300 MB. The grasp only knows small cubes, so try things
+that are 1 to 3 cm wide and about as long.
+
 ## Sort by colour
 
 ```

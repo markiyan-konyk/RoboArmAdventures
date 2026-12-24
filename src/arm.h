@@ -29,6 +29,7 @@ class Arm {
   void film(double x, double z, double distance, double angle, double tilt = -22);  // where the window looks from
 
   bool real() const { return nano_ != nullptr; }
+  bool watched() const { return real() || webcam_; }  // by a webcam, or a pretend one
   Nano& nano() { return *nano_; }
   const double* site(const std::string& name) const;
   const double* body(const std::string& name) const;
@@ -50,5 +51,6 @@ class Arm {
   Joints sent_{}, crooked_{};
   std::chrono::steady_clock::time_point next_;
   bool paced_ = true;
+  bool webcam_ = false;
   bool parking_ = false;
 };

@@ -16,7 +16,7 @@ volatile std::sig_atomic_t stop = 0;
 }
 
 Arm::Arm(int argc, char** argv, const std::string& scene) {
-  bool window = true, real = false, webcam = false;
+  bool window = true, real = false;
   std::string video, port;
   for (int i = 1; i < argc; i++) {
     const std::string word = argv[i];
@@ -31,7 +31,7 @@ Arm::Arm(int argc, char** argv, const std::string& scene) {
       }
       std::puts("");
     } else if (word == "--webcam") {
-      webcam = true;
+      webcam_ = true;
     } else if (word == "--video" && i + 1 < argc) {
       video = argv[++i];
       window = false;
@@ -57,7 +57,7 @@ Arm::Arm(int argc, char** argv, const std::string& scene) {
   for (size_t j = 0; j < q.size(); j++) data->qpos[j] = data->ctrl[j] = q[j] + crooked_[j];
   mj_forward(model, data);
 
-  if (window || webcam || !video.empty()) view = std::make_unique<View>(model, window, video, webcam);
+  if (window || webcam_ || !video.empty()) view = std::make_unique<View>(model, window, video, webcam_);
   paced_ = window || real;
   next_ = std::chrono::steady_clock::now();
   std::signal(SIGINT, [](int) { stop = 1; });
