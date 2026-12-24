@@ -18,7 +18,7 @@ SIZE = 400
 
 def snap(camera):
     for frame in link.frames(camera, title="space takes the picture"):
-        if cv2.waitKey(1) & 0xFF == ord(" "):
+        if link.key == ord(" "):
             return frame
     raise SystemExit
 

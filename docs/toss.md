@@ -15,7 +15,7 @@ In the mug, of 1024 simulated arms that are all a little wrong:
 |---|---|---|---|
 | 100% | 100% | 98% | 87% |
 
-An arm that misses, misses the same way every time. So on the real arm, turn the mug or change the number until it lands,
+An arm that misses, misses the same way every time. So on the real arm, move the mug or change the number until it lands,
 and it should keep landing.
 
 There's no network here. For one motion with one goal, ten numbers are enough.

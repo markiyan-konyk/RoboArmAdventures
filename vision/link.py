@@ -10,6 +10,8 @@ import cv2
 ZOO = "https://media.githubusercontent.com/media/opencv/opencv_zoo/main/models/"
 SIMULATED = Path("/dev/shm/arm_webcam.ppm")  # drawn by any program started with --webcam
 
+key = -1  # the last one pressed in the window
+
 _socket = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
 
 
@@ -38,6 +40,7 @@ def options(description):
 
 def frames(camera, blind=False, title="webcam"):
     """Yields pictures until you press q. Whatever is drawn on them shows up in the window."""
+    global key
     capture = None if camera == "sim" else cv2.VideoCapture(int(camera) if camera.isdigit() else camera)
     if camera.isdigit():
         for setting, value in ((cv2.CAP_PROP_FOURCC, cv2.VideoWriter.fourcc(*"MJPG")), (cv2.CAP_PROP_FRAME_WIDTH, 1280),
@@ -59,5 +62,6 @@ def frames(camera, blind=False, title="webcam"):
         yield frame
         if not blind:
             cv2.imshow(title, frame)
-            if cv2.waitKey(1) & 0xFF == ord("q"):
+            key = cv2.waitKey(1) & 0xFF
+            if key == ord("q"):
                 return
