@@ -12,7 +12,7 @@
       </default>
     </default>
     <default class="visual"><geom type="mesh" contype="0" conaffinity="0" group="2" mass="0"/></default>
-    <default class="collision"><geom type="box" group="3" mass="0" friction="0.5"/></default>
+    <default class="collision"><geom type="box" group="3" mass="0" friction="0.5" solref="0.004 1"/></default>
   </default>
   <asset>
     <mesh file="base.stl"/>
@@ -100,6 +100,7 @@
                   <geom class="collision" pos="0.023 0.009 -0.0076" size="0.014 0.017 0.003"/>
                   <geom class="collision" pos="0.0265 0.0095 -0.02" size="0.0061 0.0115 0.009"/>
                   <site name="grip" pos="0.063 0.0048 0.0015" size="0.002"/>
+                  <site name="tip" pos="0.076 0.0028 0.0017" size="0.002"/>
                   <site name="camera" pos="0.0076 0 0" size="0.002"/>
                   <body name="finger_link" pos="0.0265 0.015 -0.0046">
                     <inertial pos="0.0168353 -0.0044707 0.0044639" mass="0.00700" fullinertia="4.246e-07 2.059e-06 2.38e-06 5.756e-07 -6.995e-08 2.926e-08"/>

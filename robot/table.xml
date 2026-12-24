@@ -1,0 +1,18 @@
+<mujoco>
+  <include file="arm.xml"/>
+  <visual>
+    <global azimuth="145" elevation="-22" offwidth="1280" offheight="960"/>
+    <headlight ambient="0.45 0.45 0.45" diffuse="0.35 0.35 0.35" specular="0 0 0"/>
+    <quality shadowsize="2048" offsamples="4"/>
+  </visual>
+  <statistic center="0.06 0 0.075" extent="0.25"/>
+  <asset>
+    <texture type="skybox" builtin="gradient" rgb1="0.96 0.97 0.98" rgb2="0.72 0.78 0.85" width="256" height="256"/>
+    <texture name="table" type="2d" builtin="flat" mark="edge" rgb1="0.93 0.92 0.9" markrgb="0.84 0.83 0.81" width="256" height="256"/>
+    <material name="table" texture="table" texrepeat="20 20" texuniform="false"/>
+  </asset>
+  <worldbody>
+    <light pos="0.35 -0.45 0.9" dir="-0.35 0.45 -0.9" diffuse="0.55 0.55 0.55" specular="0.1 0.1 0.1"/>
+    <geom name="table" type="plane" size="0.5 0.5 0.1" material="table" friction="0.5" solref="0.004 1"/>
+  </worldbody>
+</mujoco>

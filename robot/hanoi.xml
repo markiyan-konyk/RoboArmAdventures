@@ -1,0 +1,20 @@
+<mujoco>
+  <include file="table.xml"/>
+  <worldbody>
+    <body name="block1" pos="0.0929 0.0626 0.006" euler="0 0 34">
+      <freejoint/>
+      <geom type="box" size="0.018 0.006 0.006" mass="0.003" rgba="0.24 0.47 0.75 1" friction="0.6" condim="4" solref="0.004 1"/>
+    </body>
+    <body name="block2" pos="0.0929 0.0626 0.018" euler="0 0 34">
+      <freejoint/>
+      <geom type="box" size="0.0135 0.006 0.006" mass="0.003" rgba="0.95 0.55 0.2 1" friction="0.6" condim="4" solref="0.004 1"/>
+    </body>
+    <body name="block3" pos="0.0929 0.0626 0.030" euler="0 0 34">
+      <freejoint/>
+      <geom type="box" size="0.009 0.006 0.006" mass="0.003" rgba="0.93 0.78 0.3 1" friction="0.6" condim="4" solref="0.004 1"/>
+    </body>
+    <geom type="cylinder" size="0.024 0.0002" pos="0.0929 0.0626 0.0002" rgba="0.75 0.74 0.72 1" contype="0" conaffinity="0"/>
+    <geom type="cylinder" size="0.024 0.0002" pos="0.112 0 0.0002" rgba="0.75 0.74 0.72 1" contype="0" conaffinity="0"/>
+    <geom type="cylinder" size="0.024 0.0002" pos="0.0929 -0.0626 0.0002" rgba="0.75 0.74 0.72 1" contype="0" conaffinity="0"/>
+  </worldbody>
+</mujoco>
