@@ -55,4 +55,14 @@ build/check
 
 `check` should say `ok` five times. The first build takes about five minutes.
 
+## Check the wiring
+
+Switch on the 5 V supply, then:
+
+```
+build/wiggle
+```
+
+It swings one servo at a time and says which one it should be. If another joint moves, swap the plugs.
+
 Next: [calibrate](2_calibrate.md).
