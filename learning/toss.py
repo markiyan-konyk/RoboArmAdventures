@@ -30,12 +30,14 @@ class Throws:
         self.offset = np.zeros((n, 7))
         self.lag, self.held = np.zeros(n, int), np.zeros(n)
 
-    def new_worlds(self):
-        for w in range(WORLDS):
+    def new_worlds(self, shared=True):
+        """Arms that are a little wrong. Every try gets the same ones, so that the comparison is fair."""
+        n = len(self.lag)
+        for w in range(WORLDS if shared else n):
             offset = np.clip(self.rng.normal(0, 1.2, 7), -2.5, 2.5) * math.radians(1)
             stiff, strong, slippery = np.exp(self.rng.uniform(-1, 1, 3) * np.log([1.3, 1.2, 1.4]))
             lag, held = self.rng.integers(0, 3), self.rng.uniform(-0.008, -0.004)
-            for i in range(w, self.tries * WORLDS, WORLDS):
+            for i in range(w, n, WORLDS) if shared else [w]:
                 m, base = self.batch.models[i], self.model
                 m.actuator_gainprm[:, 0] = base.actuator_gainprm[:, 0] * stiff
                 m.actuator_biasprm[:, 1] = base.actuator_biasprm[:, 1] * stiff
@@ -92,7 +94,7 @@ def learn(throws, distance, mean, spread, rounds):
         mean, spread = 0.2 * mean + 0.8 * elite.mean(0), 0.2 * spread + 0.8 * elite.std(0) + 0.002 * (HIGHEST - LOWEST)
         if cost.min() < score:
             best, score = tries[cost.argmin()], cost.min()
-    throws.new_worlds()
+    throws.new_worlds(shared=False)
     off = np.linalg.norm(throws.land(np.tile(mean, (throws.tries, 1))) - [distance, 0], axis=2)
     print(f"{1000 * distance:.0f} mm: {np.median(off) * 1000:4.0f} mm off, {(off < ROUND).mean():4.0%} in the mug", flush=True)
     return mean, spread
