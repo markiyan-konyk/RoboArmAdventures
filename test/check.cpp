@@ -11,8 +11,9 @@ void expect(bool good, const char* what, double value) {
   failed += !good;
 }
 
-int main(int argc, char** argv) {
-  Arm arm(argc, argv, "pick.xml");
+int main() {
+  char name[] = "check", option[] = "--headless", *arguments[] = {name, option};
+  Arm arm(2, arguments, "pick.xml");
   Ik ik(arm.model, "grip"), tip(arm.model);
 
   // Both models put the grip where the CAD does.
