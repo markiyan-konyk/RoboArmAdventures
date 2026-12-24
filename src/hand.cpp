@@ -3,6 +3,15 @@
 #include <algorithm>
 #include <cmath>
 
+namespace {
+constexpr double kAbove = 0.05;
+constexpr double kAside = -0.004;  // keeps the fixed finger off the thing until the hand is down
+
+Pose beside(double x, double y, double z, double yaw) {
+  return above_table(x - kAside * std::sin(yaw), y + kAside * std::cos(yaw), z, yaw);
+}
+}  // namespace
+
 void Hand::swing(const Pose& goal, double seconds) {
   Joints q = arm_.q;
   ik_.solve(goal, q);
@@ -35,4 +44,21 @@ void Hand::grip(double angle, double seconds) {
   Joints q = arm_.q;
   q[6] = angle;
   arm_.move(q, seconds);
+}
+
+void Hand::take(double x, double y, double z, double yaw) {
+  swing(beside(x, y, z + kAbove, yaw), 0.9);
+  grip(kOpen, 0.1);
+  slide(beside(x, y, z, yaw), 0.7);
+  slide(above_table(x, y, z, yaw), 0.2);
+  grip(kClosed, 0.4);
+  slide(above_table(x, y, z + kAbove, yaw), 0.6);
+}
+
+void Hand::put(double x, double y, double z, double yaw) {
+  swing(above_table(x, y, z + kAbove, yaw), 0.9);
+  slide(above_table(x, y, z, yaw), 0.8);
+  grip(kLoose, 0.4);
+  slide(beside(x, y, z, yaw), 0.2);
+  slide(beside(x, y, z + kAbove, yaw), 0.6);
 }

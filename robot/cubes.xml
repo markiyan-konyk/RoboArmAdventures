@@ -1,0 +1,14 @@
+<mujoco>
+  <include file="table.xml"/>
+  <default>
+    <default class="cube">
+      <geom type="box" size="0.0075 0.0075 0.0075" mass="0.003" friction="0.6" condim="4" solref="0.004 1"/>
+    </default>
+  </default>
+  <worldbody>
+    <body name="orange" pos="0.125 0.02 0.0075"><freejoint/><geom class="cube" rgba="0.95 0.45 0.1 1"/></body>
+    <body name="yellow" pos="0.105 -0.06 0.0075"><freejoint/><geom class="cube" rgba="0.95 0.8 0.1 1"/></body>
+    <body name="green" pos="0.075 0.09 0.0075"><freejoint/><geom class="cube" rgba="0.2 0.65 0.3 1"/></body>
+    <body name="blue" pos="0.11 0.065 0.0075"><freejoint/><geom class="cube" rgba="0.15 0.4 0.8 1"/></body>
+  </worldbody>
+</mujoco>

@@ -20,11 +20,10 @@ target_compile_definitions(arm PUBLIC ROBOT_DIR="${CMAKE_SOURCE_DIR}/robot/" POL
 target_compile_options(arm PUBLIC -Wall -Wextra)
 target_link_libraries(arm PUBLIC mujoco glfw)
 
-add_executable(calibrate tools/calibrate.cpp)
-target_link_libraries(calibrate arm)
-
-foreach(program alive draw drive follow hanoi pick steady)
-  add_executable(${program} demos/${program}.cpp)
+file(GLOB programs demos/*.cpp tools/*.cpp)
+foreach(file ${programs})
+  get_filename_component(program ${file} NAME_WE)
+  add_executable(${program} ${file})
   target_link_libraries(${program} arm)
 endforeach()
 

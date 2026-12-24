@@ -38,6 +38,7 @@ bool Ik::step(const Pose& goal, Joints& q, bool any_roll, double damping) {
   if (any_roll) mju_addToScl3(error + 3, x_axis, -mju_dot3(error + 3, x_axis));
   if (mju_norm3(error) < 1e-4 && mju_norm3(error + 3) < 2e-3) return true;
   mju_scl3(error + 3, error + 3, kArmLength);
+  error_ = mju_norm(error, 6);
 
   jacobian_.resize(6 * model_->nv);
   double *move = jacobian_.data(), *turns = move + 3 * model_->nv;
@@ -84,23 +85,22 @@ bool Ik::step(const Pose& goal, Joints& q, bool any_roll, double damping) {
   return false;
 }
 
-bool Ik::descend(const Pose& goal, Joints& q, bool any_roll) {
-  for (int i = 0; i < 100; i++)
-    if (step(goal, q, any_roll, kDamping)) return true;
-  return false;
-}
-
 bool Ik::solve(const Pose& goal, Joints& q, bool any_roll) {
-  const Joints start = q;
-  if (descend(goal, q, any_roll)) return true;
-  const Joints closest = q;
-  const double base = std::clamp(std::atan2(goal.position[1], goal.position[0]), kLowest[0], kHighest[0]);
-  for (const Joints& guess : {degrees({0, 60, -60, 0, -80, 0, 0}), degrees({0, 110, -90, 0, -40, 0, 0}), degrees({0, 40, -20, 0, 0, 0, 0})}) {
-    q = guess;
-    q[0] = base;
-    q[6] = start[6];
-    if (descend(goal, q, any_roll)) return true;
+  const double base = std::clamp(std::atan2(goal.position[1], goal.position[0]), kLowest[0], kHighest[0]) / kDeg, grip = q[6];
+  Joints best = q;
+  double least = 1e9;
+  for (Joints guess : {q, degrees({base, 60, -60, 0, -80, 0, 0}), degrees({base, 110, -90, 0, -40, 0, 0}), degrees({base, 40, -20, 0, 0, 0, 0})}) {
+    guess[6] = grip;
+    for (int i = 0; i < 100; i++)
+      if (step(goal, guess, any_roll, kDamping)) {
+        q = guess;
+        return true;
+      }
+    if (error_ < least) {
+      least = error_;
+      best = guess;
+    }
   }
-  q = closest;
+  q = best;
   return false;
 }

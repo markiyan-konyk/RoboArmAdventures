@@ -16,7 +16,7 @@ struct Mark {
 // A window on the simulation, or a video file.
 class View {
  public:
-  View(mjModel* model, bool window, const std::string& video);
+  View(mjModel* model, bool window, const std::string& video, bool webcam);
   ~View();
   View(const View&) = delete;
   View& operator=(const View&) = delete;
@@ -29,8 +29,10 @@ class View {
 
  private:
   void mouse(double x, double y);
+  void draw_webcam(mjData* data);
 
   mjModel* model_;
+  bool hidden_, webcam_;
   GLFWwindow* window_;
   mjvOption option_;
   mjvScene scene_;

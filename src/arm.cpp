@@ -15,12 +15,14 @@ volatile std::sig_atomic_t stop = 0;
 }
 
 Arm::Arm(int argc, char** argv, const std::string& scene) {
-  bool window = true, real = false;
+  bool window = true, real = false, webcam = false;
   std::string video, port;
   for (int i = 1; i < argc; i++) {
     const std::string word = argv[i];
     if (word == "--headless") {
       window = false;
+    } else if (word == "--webcam") {
+      webcam = true;
     } else if (word == "--video" && i + 1 < argc) {
       video = argv[++i];
       window = false;
@@ -46,7 +48,7 @@ Arm::Arm(int argc, char** argv, const std::string& scene) {
   std::copy(q.begin(), q.end(), data->ctrl);
   mj_forward(model, data);
 
-  if (window || !video.empty()) view = std::make_unique<View>(model, window, video);
+  if (window || webcam || !video.empty()) view = std::make_unique<View>(model, window, video, webcam);
   paced_ = window || real;
   next_ = std::chrono::steady_clock::now();
   std::signal(SIGINT, [](int) { stop = 1; });

@@ -5,51 +5,29 @@
 
 constexpr double kReach = 0.112, kSpread = 34 * kDeg;  // where the towers stand
 constexpr double kBlock = 0.012;                       // block height
-constexpr double kOpen = 40 * kDeg, kClosed = 6 * kDeg;
-constexpr double kAbove = 0.055;
-constexpr double kAside = -0.003;  // keeps the fixed finger off the block
+constexpr double kGrip = 0.005;                        // how high above its bottom a block is held
 
-class Player {
- public:
-  explicit Player(Arm& arm) : hand_(arm) {}
+int height[3] = {3, 0, 0};
 
-  void move_block(int from, int to) {
-    std::printf("tower %d -> tower %d\n", from + 1, to + 1);
-    const double source = --height_[from] * kBlock, target = height_[to]++ * kBlock;
-    hand_.swing(over(from, kAbove, kAside), 0.9);
-    hand_.slide(over(from, source, kAside), 0.7);
-    hand_.slide(over(from, source), 0.2);
-    hand_.grip(kClosed, 0.5);
-    hand_.slide(over(from, kAbove), 0.7);
-    hand_.swing(over(to, kAbove), 0.9);
-    hand_.slide(over(to, target), 0.8);
-    hand_.grip(kOpen, 0.4);
-    hand_.slide(over(to, target, kAside), 0.2);
-    hand_.slide(over(to, kAbove, kAside), 0.6);
-  }
+void move_block(Hand& hand, int from, int to) {
+  std::printf("tower %d -> tower %d\n", from + 1, to + 1);
+  const double source = (1 - from) * kSpread, target = (1 - to) * kSpread;
+  hand.take(kReach * std::cos(source), kReach * std::sin(source), --height[from] * kBlock + kGrip, source);
+  hand.put(kReach * std::cos(target), kReach * std::sin(target), height[to]++ * kBlock + kGrip, target);
+}
 
-  void solve(int blocks, int from, int to) {
-    if (!blocks) return;
-    const int spare = 3 - from - to;
-    solve(blocks - 1, from, spare);
-    move_block(from, to);
-    solve(blocks - 1, spare, to);
-  }
-
- private:
-  static Pose over(int tower, double z, double side = 0) {
-    const double yaw = (1 - tower) * kSpread, c = std::cos(yaw), s = std::sin(yaw);
-    return above_table(kReach * c - side * s, kReach * s + side * c, z + 0.005, yaw);
-  }
-
-  Hand hand_;
-  int height_[3] = {3, 0, 0};
-};
+void solve(Hand& hand, int blocks, int from, int to) {
+  if (!blocks) return;
+  const int spare = 3 - from - to;
+  solve(hand, blocks - 1, from, spare);
+  move_block(hand, from, to);
+  solve(hand, blocks - 1, spare, to);
+}
 
 int main(int argc, char** argv) {
   Arm arm(argc, argv, "hanoi.xml");
-  Hand(arm).grip(kOpen, 0.3);
-  Player(arm).solve(3, 0, 2);
+  Hand hand(arm);
+  solve(hand, 3, 0, 2);
   arm.move(kHome, 1.5);
   arm.hold(1);
 }

@@ -12,6 +12,7 @@
 //   --real [port]    drive the real arm too
 //   --video file     record a video instead of opening a window
 //   --headless       no window
+//   --webcam         draw what a webcam would see, for the programs in vision/
 class Arm {
  public:
   Arm(int argc, char** argv, const std::string& scene = "scene.xml");

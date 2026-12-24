@@ -12,6 +12,14 @@ constexpr double kCubeHeight = 0.0075;
 
 Picker::Picker(Arm& arm) : arm_(arm), kinematics_(arm.model), policy_(POLICY_DIR "pick.net") {}
 
+std::array<double, 2> Picker::spot(std::mt19937& random, double side) {
+  std::uniform_real_distribution<> reach(0.095, 0.133), turn(-side, side);
+  while (true) {
+    const double r = reach(random), a = turn(random), x = r * std::cos(a), y = r * std::sin(a);
+    if (std::hypot(x - 0.084, std::abs(y) - 0.037) > 0.025) return {x, y};  // clear of the feet of the base
+  }
+}
+
 void Picker::pick(double x, double y, double yaw) {
   arm_.move(kReady, 1);
   Joints command = kReady;

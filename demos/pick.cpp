@@ -20,16 +20,10 @@ int main(int argc, char** argv) {
 
   const int attempts = arm.args.empty() ? 10 : std::stoi(arm.args[0]);
   std::mt19937 random(std::random_device{}());
-  const auto between = [&](double low, double high) { return std::uniform_real_distribution<>(low, high)(random); };
   int picked = 0;
   for (int i = 1; i <= attempts; i++) {
-    double x, y;
-    do {
-      const double reach = between(0.095, 0.133), side = between(-1, 1);
-      x = reach * std::cos(side);
-      y = reach * std::sin(side);
-    } while (std::hypot(x - 0.084, std::abs(y) - 0.037) < 0.025);  // the feet of the base
-    const double yaw = between(-0.8, 0.8);
+    const auto [x, y] = Picker::spot(random);
+    const double yaw = std::uniform_real_distribution<>(-0.8, 0.8)(random);
     arm.move(Picker::kReady, 0.5);
     arm.place("block", x, y, yaw);
     picker.pick(x, y, yaw);

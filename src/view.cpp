@@ -1,12 +1,17 @@
 #include "view.h"
 
+#include <filesystem>
+#include <fstream>
 #include "fail.h"
 
 namespace {
 constexpr int kWidth = 1280, kHeight = 960;
-}
+constexpr int kWebcamWidth = 960, kWebcamHeight = 720;
+const std::string kWebcamFile = "/dev/shm/arm_webcam.ppm";
+}  // namespace
 
-View::View(mjModel* model, bool window, const std::string& video) : model_(model) {
+View::View(mjModel* model, bool window, const std::string& video, bool webcam)
+    : model_(model), hidden_(!window), webcam_(webcam) {
   if (!glfwInit()) fail("No display. Add --headless.");
   glfwWindowHint(GLFW_VISIBLE, window);
   glfwWindowHint(GLFW_SAMPLES, 4);
@@ -53,8 +58,33 @@ void View::mouse(double x, double y) {
   if (glfwGetMouseButton(window_, GLFW_MOUSE_BUTTON_RIGHT)) mjv_moveCamera(model_, mjMOUSE_MOVE_V, dx, dy, &camera);
 }
 
+// What a webcam would see, as a picture file.
+void View::draw_webcam(mjData* data) {
+  mjvCamera webcam;
+  mjv_defaultCamera(&webcam);
+  webcam.type = mjCAMERA_FIXED;
+  webcam.fixedcamid = mj_name2id(model_, mjOBJ_CAMERA, "webcam");
+  mjv_updateCamera(model_, data, &webcam, &scene_);
+  mjr_setBuffer(mjFB_OFFSCREEN, &context_);
+  const mjrRect area{0, 0, kWebcamWidth, kWebcamHeight};
+  mjr_render(area, &scene_, &context_);
+  std::vector<char> pixels(3 * kWebcamWidth * kWebcamHeight);
+  mjr_readPixels(reinterpret_cast<unsigned char*>(pixels.data()), nullptr, area, &context_);
+
+  std::ofstream file(kWebcamFile + ".new", std::ios::binary);
+  file << "P6 " << kWebcamWidth << " " << kWebcamHeight << " 255\n";
+  for (int row = kWebcamHeight - 1; row >= 0; row--) file.write(&pixels[3 * kWebcamWidth * row], 3 * kWebcamWidth);
+  file.close();
+  std::filesystem::rename(kWebcamFile + ".new", kWebcamFile);
+
+  if (!video_) mjr_setBuffer(mjFB_WINDOW, &context_);
+  mjv_updateCamera(model_, data, &camera, &scene_);
+}
+
 void View::draw(mjData* data, const std::vector<Mark>& marks, const std::string& caption) {
-  if (video_ && frame_++ % 2) return;
+  const int frame = frame_++;
+  if (video_ && frame % 2) return;
+  if (hidden_ && !video_ && frame % 4) return;
   mjv_updateScene(model_, data, &option_, nullptr, &camera, mjCAT_ALL, &scene_);
   for (const Mark& mark : marks) {
     if (scene_.ngeom == scene_.maxgeom) break;
@@ -68,6 +98,8 @@ void View::draw(mjData* data, const std::vector<Mark>& marks, const std::string&
     }
   }
 
+  if (webcam_ && frame % 4 == 0) draw_webcam(data);
+  if (hidden_ && !video_) return;
   mjrRect area{0, 0, kWidth, kHeight};
   if (!video_) glfwGetFramebufferSize(window_, &area.width, &area.height);
   mjr_render(area, &scene_, &context_);

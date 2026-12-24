@@ -33,10 +33,10 @@ class Ik {
 
  private:
   bool step(const Pose& goal, Joints& q, bool any_roll, double damping);  // true if it was there already
-  bool descend(const Pose& goal, Joints& q, bool any_roll);
 
   const mjModel* model_;
   mjData* data_;
   int site_;
   std::vector<double> jacobian_;
+  double error_ = 0;  // how far off the last step started
 };

@@ -1,7 +1,7 @@
 #pragma once
 #include <sstream>
 
-// Lines of text from the Python programs in vision/, over UDP on this computer.
+// Lines of text to and from the Python programs in vision/, over UDP on this computer.
 class Messages {
  public:
   explicit Messages(int port = 5005);
@@ -10,6 +10,7 @@ class Messages {
   Messages& operator=(const Messages&) = delete;
 
   bool next(std::istringstream& line);  // false if there's nothing new
+  void tell(const std::string& line);
 
  private:
   int socket_;

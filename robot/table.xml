@@ -12,6 +12,7 @@
     <material name="table" texture="table" texrepeat="20 20" texuniform="false"/>
   </asset>
   <worldbody>
+    <camera name="webcam" pos="0.41 -0.09 0.35" xyaxes="0.2595 0.9658 -0.0000 -0.6859 0.1843 0.7039" fovy="42"/>
     <light pos="0.35 -0.45 0.9" dir="-0.35 0.45 -0.9" diffuse="0.55 0.55 0.55" specular="0.1 0.1 0.1"/>
     <geom name="table" type="plane" size="0.5 0.5 0.1" material="table" friction="0.5" solref="0.004 1"/>
   </worldbody>

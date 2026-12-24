@@ -1,4 +1,5 @@
 #pragma once
+#include <random>
 #include "arm.h"
 #include "ik.h"
 #include "network.h"
@@ -10,6 +11,9 @@ class Picker {
   explicit Picker(Arm& arm);
 
   void pick(double x, double y, double yaw);  // where the cube is, metres and radians
+
+  // A random place where it can pick, up to `side` radians left or right.
+  static std::array<double, 2> spot(std::mt19937& random, double side = 1);
 
   static constexpr Joints kReady = degrees({0, 98, -88, 0, -35, 0, 40});
 
