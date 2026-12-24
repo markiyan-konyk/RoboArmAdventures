@@ -10,8 +10,7 @@ constexpr int kWebcamWidth = 960, kWebcamHeight = 720;
 const std::string kWebcamFile = "/dev/shm/arm_webcam.ppm";
 }  // namespace
 
-View::View(mjModel* model, bool window, const std::string& video, bool webcam)
-    : model_(model), hidden_(!window), webcam_(webcam) {
+View::View(mjModel* model, bool window, const std::string& video, bool webcam) : model_(model), hidden_(!window), webcam_(webcam) {
   if (!glfwInit()) fail("No display. Add --headless.");
   glfwWindowHint(GLFW_VISIBLE, window);
   glfwWindowHint(GLFW_SAMPLES, 4);
@@ -20,9 +19,8 @@ View::View(mjModel* model, bool window, const std::string& video, bool webcam)
   glfwMakeContextCurrent(window_);
   glfwSwapInterval(0);
   glfwSetWindowUserPointer(window_, this);
-  glfwSetCursorPosCallback(window_, [](GLFWwindow* w, double x, double y) {
-    static_cast<View*>(glfwGetWindowUserPointer(w))->mouse(x, y);
-  });
+  glfwSetCursorPosCallback(window_,
+                           [](GLFWwindow* w, double x, double y) { static_cast<View*>(glfwGetWindowUserPointer(w))->mouse(x, y); });
   glfwSetScrollCallback(window_, [](GLFWwindow* w, double, double dy) {
     View* view = static_cast<View*>(glfwGetWindowUserPointer(w));
     mjv_moveCamera(view->model_, mjMOUSE_ZOOM, 0, -0.05 * dy, &view->camera);
@@ -38,8 +36,8 @@ View::View(mjModel* model, bool window, const std::string& video, bool webcam)
   if (video.empty()) return;
   mjr_setBuffer(mjFB_OFFSCREEN, &context_);
   pixels_.resize(3 * kWidth * kHeight);
-  const std::string command = "ffmpeg -v error -y -f rawvideo -pix_fmt rgb24 -s " + std::to_string(kWidth) + "x" +
-                              std::to_string(kHeight) + " -r 25 -i - -vf vflip -pix_fmt yuv420p -crf 18 '" + video + "'";
+  const std::string command = "ffmpeg -v error -y -f rawvideo -pix_fmt rgb24 -s " + std::to_string(kWidth) + "x" + std::to_string(kHeight) +
+                              " -r 25 -i - -vf vflip -pix_fmt yuv420p -crf 18 '" + video + "'";
   video_ = popen(command.c_str(), "w");
 }
 

@@ -39,7 +39,9 @@ void elu(std::vector<float>& x) {
     if (v < 0) v = std::expm1(v);
 }
 
-float sigmoid(float x) { return 1 / (1 + std::exp(-x)); }
+float sigmoid(float x) {
+  return 1 / (1 + std::exp(-x));
+}
 }  // namespace
 
 std::vector<float> Linear::operator()(const std::vector<float>& x) const {

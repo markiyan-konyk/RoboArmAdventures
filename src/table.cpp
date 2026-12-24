@@ -35,7 +35,8 @@ std::vector<Cube> look(Arm& arm, Messages& messages) {
   std::string word;
   arm.move(kAside, 1);
   arm.hold(0.6);
-  while (messages.next(line)) {}
+  while (messages.next(line)) {
+  }
   for (int i = 0; i < 50; i++) {
     arm.hold(kTick);
     if (!messages.next(line) || !(line >> word) || word != "cubes") continue;

@@ -27,7 +27,8 @@ STEPS = {"type": "object", "required": ["steps"], "properties": {"steps": {"type
 
 
 def think(messages, options):
-    request = {"model": options.model, "messages": messages, "format": STEPS, "stream": False, "think": False, "options": {"temperature": 0.3}}
+    request = {"model": options.model, "messages": messages, "format": STEPS, "stream": False, "think": False,
+               "options": {"temperature": 0.3}}
     call = urllib.request.Request(options.server + "/api/chat", json.dumps(request).encode(), {"Content-Type": "application/json"})
     with urllib.request.urlopen(call, timeout=120) as answer:
         return json.load(answer)["message"]["content"]

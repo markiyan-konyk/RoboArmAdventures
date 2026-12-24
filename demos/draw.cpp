@@ -14,7 +14,7 @@
 using Point = std::array<double, 2>;
 using Stroke = std::vector<Point>;
 
-constexpr double kPen = 0.025;    // how far the pen sticks out of the fingers
+constexpr double kPen = 0.025;  // how far the pen sticks out of the fingers
 constexpr double kLift = 0.006;
 constexpr double kSpeed = 0.045;  // metres a second
 constexpr double kReach = 0.117;  // how far out the pen gets when lifted
@@ -88,7 +88,8 @@ int main(int argc, char** argv) {
   arm.move(q, 0.5);
   for (const Stroke& stroke : drawing) {
     // Lift, travel, lower, then draw.
-    std::vector<std::array<double, 3>> path = {{pen[0], pen[1], kLift}, {stroke[0][0], stroke[0][1], kLift}, {stroke[0][0], stroke[0][1], 0}};
+    std::vector<std::array<double, 3>> path = {
+        {pen[0], pen[1], kLift}, {stroke[0][0], stroke[0][1], kLift}, {stroke[0][0], stroke[0][1], 0}};
     for (const Point& p : stroke) path.push_back({p[0], p[1], 0});
     std::array<double, 3> at = {pen[0], pen[1], 0};
     for (const auto& next : path) {

@@ -28,7 +28,8 @@ int main(int argc, char** argv) {
   arm.wait("Start vision/cubes.py --learn, and put a cube between the fingers.");
   hand.grip(Hand::kClosed, 0.5);
   show("empty");
-  for (const auto& [reach, turn] : {std::pair{0.105, 50}, {0.13, 50}, {0.125, 32}, {0.1, 0}, {0.13, 5}, {0.115, -8}, {0.125, -32}, {0.105, -50}, {0.13, -50}}) {
+  for (const auto& [reach, turn] :
+       {std::pair{0.105, 50}, {0.13, 50}, {0.125, 32}, {0.1, 0}, {0.13, 5}, {0.115, -8}, {0.125, -32}, {0.105, -50}, {0.13, -50}}) {
     yaw = turn * kDeg;
     x = reach * std::cos(yaw);
     y = reach * std::sin(yaw);

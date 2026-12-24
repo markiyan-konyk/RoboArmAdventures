@@ -94,5 +94,6 @@ class Studio:
         picture = self.renderer.render().astype(np.float32)
         if look["soft"]:
             picture = cv2.GaussianBlur(picture, (3, 3), 0)
-        picture = ((picture - 128) * look["contrast"] + 128 + look["bright"]) * look["tint"] + self.rng.normal(0, look["noise"], picture.shape)
+        picture = ((picture - 128) * look["contrast"] + 128 + look["bright"]) * look["tint"]
+        picture += self.rng.normal(0, look["noise"], picture.shape)
         return np.clip(picture, 0, 255).astype(np.uint8).transpose(2, 0, 1)

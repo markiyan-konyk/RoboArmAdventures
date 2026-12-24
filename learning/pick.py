@@ -202,7 +202,8 @@ def main():
         history.append(reward)
         if len(history) % 25 == 0:
             lifted, home = np.mean(env.finished[-4096:] or [[0, 0]], 0)
-            print(f"{seconds / 60:5.1f} min  {step / 1e6:5.1f}M steps  reward {np.mean(history[-25:]):.3f}  lifted {lifted:.1%}  brought home {home:.1%}", flush=True)
+            print(f"{seconds / 60:5.1f} min  {step / 1e6:5.1f}M steps  reward {np.mean(history[-25:]):.3f}  "
+                  f"lifted {lifted:.1%}  brought home {home:.1%}", flush=True)
             save()
 
     ppo.train(env, agent, options.minutes, report, rate=2e-4 if options.start else 1e-3)

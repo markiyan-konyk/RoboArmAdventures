@@ -10,10 +10,13 @@ Messages::Messages(int port) : socket_(socket(AF_INET, SOCK_DGRAM | SOCK_NONBLOC
   address.sin_family = AF_INET;
   address.sin_port = htons(port);
   address.sin_addr.s_addr = htonl(INADDR_LOOPBACK);
-  if (bind(socket_, reinterpret_cast<sockaddr*>(&address), sizeof address) < 0) fail("Port " + std::to_string(port) + " is taken. Is another demo still running?");
+  if (bind(socket_, reinterpret_cast<sockaddr*>(&address), sizeof address) < 0)
+    fail("Port " + std::to_string(port) + " is taken. Is another demo still running?");
 }
 
-Messages::~Messages() { close(socket_); }
+Messages::~Messages() {
+  close(socket_);
+}
 
 void Messages::tell(const std::string& line) {
   sockaddr_in address{};

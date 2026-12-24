@@ -15,7 +15,7 @@ class Nano {
 
   void on() { ask("1"); }
   void off() { ask("0"); }
-  Joints pose();  // the last commanded pose, also after a restart
+  Joints pose();                          // the last commanded pose, also after a restart
   void correct(int joint, double angle);  // changes the calibration: this joint really is `angle` further than it says
 
  private:

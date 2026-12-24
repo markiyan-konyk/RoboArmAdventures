@@ -2,6 +2,7 @@
 #include <string>
 
 // Single-stroke letters on a 4 x 6 grid. Each pair of digits is a point, each word a stroke.
+// clang-format off
 inline std::string strokes(char c) {
   switch (c) {
     case 'A': return "002640 1333";

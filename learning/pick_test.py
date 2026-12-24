@@ -16,7 +16,8 @@ def solve(kinematics, place, yaw, q):
     for _ in range(60):
         e = error(q)
         j = np.stack([(e - error(q + 1e-4 * np.eye(6)[k])) / 1e-4 for k in range(6)], 2)
-        q = q + np.clip((j.transpose(0, 2, 1) @ np.linalg.solve(j @ j.transpose(0, 2, 1) + 1e-5 * np.eye(6), e[..., None]))[..., 0], -0.2, 0.2)
+        back = j.transpose(0, 2, 1)
+        q = q + np.clip((back @ np.linalg.solve(j @ back + 1e-5 * np.eye(6), e[..., None]))[..., 0], -0.2, 0.2)
     return q
 
 
@@ -31,7 +32,8 @@ def scripted(env):
     down = solve(env.kinematics, at(0.004, 0), yaw, start)
     beside = solve(env.kinematics, at(0.004, 0.003), yaw, down)
     above = solve(env.kinematics, at(0.04, 0.003), yaw, beside)
-    plan = [(14, above, 40), (26, beside, 40), (30, down, 40), (37, down, 5), (46, above, 5), (STEPS, np.tile(CARRY[:6], (env.count, 1)), 5)]
+    home = np.tile(CARRY[:6], (env.count, 1))
+    plan = [(14, above, 40), (26, beside, 40), (30, down, 40), (37, down, 5), (46, above, 5), (STEPS, home, 5)]  # until, where, grip
     begin, last = 0, env.command.copy()
     for end, joints, grip in plan:
         goal = np.column_stack([joints, np.full(env.count, np.radians(grip))])
@@ -56,7 +58,7 @@ def main():
     agent = ppo.Agent(Pick.seen, Pick.everything, Pick.actions)
     agent.load_state_dict(torch.load(Path(__file__).parents[1] / "policies/pick.pt"))
     print("how often the cube is lifted, of 1000 arms\n\n                       scripted   learned")
-    for name, chaos in (("a perfect arm", 0), ("a careful build", 0.5), ("a normal build", 1), ("a bad build", 1.5), ("a terrible build", 2)):
+    for name, chaos in {"a perfect arm": 0, "a careful build": 0.5, "a normal build": 1, "a bad build": 1.5, "a terrible build": 2}.items():
         print(f"{name:22s} {lifted(chaos):8.0%} {lifted(chaos, agent.policy):9.0%}")
 
 

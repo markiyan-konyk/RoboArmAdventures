@@ -8,8 +8,9 @@
 int main(int argc, char** argv) {
   Arm arm(argc, argv);
   Ik ik(arm.model);
-  std::puts("W S forward, back    A D left, right    R F up, down\n"
-            "arrows tilt, turn    Q E roll           space open, close    H home");
+  std::puts(
+      "W S forward, back    A D left, right    R F up, down\n"
+      "arrows tilt, turn    Q E roll           space open, close    H home");
   if (!arm.view) return 1;
 
   Joints q = arm.q;

@@ -131,8 +131,12 @@ void Arm::film(double x, double z, double distance, double angle, double tilt) {
   view->camera.elevation = tilt;
 }
 
-const double* Arm::site(const std::string& name) const { return data->site_xpos + 3 * mj_name2id(model, mjOBJ_SITE, name.c_str()); }
-const double* Arm::body(const std::string& name) const { return data->xpos + 3 * mj_name2id(model, mjOBJ_BODY, name.c_str()); }
+const double* Arm::site(const std::string& name) const {
+  return data->site_xpos + 3 * mj_name2id(model, mjOBJ_SITE, name.c_str());
+}
+const double* Arm::body(const std::string& name) const {
+  return data->xpos + 3 * mj_name2id(model, mjOBJ_BODY, name.c_str());
+}
 
 void Arm::place(const std::string& name, double x, double y, double yaw) {
   const int body = mj_name2id(model, mjOBJ_BODY, name.c_str()), joint = model->body_jntadr[body];

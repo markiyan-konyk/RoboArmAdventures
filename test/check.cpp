@@ -18,7 +18,8 @@ int main(int argc, char** argv) {
   // Both models put the grip where the CAD does.
   const Joints pose = degrees({30, 60, -40, 50, -60, -70, 45});
   const std::array<double, 3> cad = {0.09575, 0.12098, 0.12044};
-  expect(mju_dist3(ik.forward(pose).position.data(), cad.data()) < 1e-4, "arm.xml, mm off", mju_dist3(ik.forward(pose).position.data(), cad.data()) * 1000);
+  expect(mju_dist3(ik.forward(pose).position.data(), cad.data()) < 1e-4, "arm.xml, mm off",
+         mju_dist3(ik.forward(pose).position.data(), cad.data()) * 1000);
   char error[500] = "";
   mjModel* urdf = mj_loadXML(ROBOT_DIR "arm.urdf", nullptr, error, sizeof error);
   if (!urdf) return std::puts(error), 1;

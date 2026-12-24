@@ -18,7 +18,8 @@ class Trained:
         config = PreTrainedConfig.from_pretrained(folder)
         config.device = self.device = "cuda" if torch.cuda.is_available() else "cpu"
         self.policy = get_policy_class(config.type).from_pretrained(folder, config=config)
-        self.before, self.after = make_pre_post_processors(config, pretrained_path=folder, preprocessor_overrides={"device_processor": {"device": self.device}})
+        here = {"device_processor": {"device": self.device}}
+        self.before, self.after = make_pre_post_processors(config, pretrained_path=folder, preprocessor_overrides=here)
 
     def restart(self):
         self.policy.reset()

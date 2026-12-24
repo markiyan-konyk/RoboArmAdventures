@@ -48,7 +48,12 @@ class Policy(nn.Module):
 def turn(axis, angle):
     s, c, o, i = angle.sin(), angle.cos(), torch.zeros_like(angle), torch.ones_like(angle)
     x, y, z = axis
-    rows = [c, -z * s, o, z * s, c, o, o, o, i] if z else [c, o, y * s, o, i, o, -y * s, o, c] if y else [i, o, o, o, c, -x * s, o, x * s, c]
+    if z:
+        rows = [c, -z * s, o, z * s, c, o, o, o, i]
+    elif y:
+        rows = [c, o, y * s, o, i, o, -y * s, o, c]
+    else:
+        rows = [i, o, o, o, c, -x * s, o, x * s, c]
     return torch.stack(rows, -1).view(-1, 3, 3)
 
 
@@ -161,7 +166,8 @@ def main():
         step += 1
         recent.append(distance[-10:].detach().median().item())
         if step % 50 == 0:
-            print(f"{(time.time() - start) / 60:5.1f} min  step {step}  loss {loss.item():.3f}  ends {np.mean(recent[-50:]):.3f} away", flush=True)
+            minutes = (time.time() - start) / 60
+            print(f"{minutes:5.1f} min  step {step}  loss {loss.item():.3f}  ends {np.mean(recent[-50:]):.3f} away", flush=True)
             save(policy, options.save)
     save(policy, options.save)
 

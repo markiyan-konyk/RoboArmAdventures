@@ -17,8 +17,8 @@ struct Servo {
   int partner;  // the servo on the other side of the same joint, already matched
 };
 const std::vector<Servo> servos = {
-    {"base", 0, -1},           {"shoulder, left", 1, -1}, {"shoulder, right", 1, 1}, {"elbow, left", 2, -1}, {"elbow, right", 2, 3},
-    {"forearm", 3, -1},        {"wrist", 4, -1},          {"tool", 5, -1},           {"gripper", 6, -1},
+    {"base", 0, -1},    {"shoulder, left", 1, -1}, {"shoulder, right", 1, 1}, {"elbow, left", 2, -1}, {"elbow, right", 2, 3},
+    {"forearm", 3, -1}, {"wrist", 4, -1},          {"tool", 5, -1},           {"gripper", 6, -1},
 };
 const char* poses[7][2] = {
     {"the arm points straight ahead, away from the drawer", "the arm points halfway between ahead and left (45 degrees)"},
@@ -65,7 +65,8 @@ class Calibrator {
     for (int i = 0; i < int(servos.size()); i++) {
       const Servo& servo = servos[i];
       std::printf("%d of 9: %s\nHold it so that %s.\nEnter switches the servo on.\n", i + 1, servo.name, poses[servo.joint][0]);
-      while (keys_.next() != '\n') {}
+      while (keys_.next() != '\n') {
+      }
       if (servo.partner >= 0) drive(servo.partner, 0);
       const int before = pulses_[i][0];
       nudge(i, 0);
@@ -81,7 +82,8 @@ class Calibrator {
 
   void fine() {
     std::puts("The arm goes to its first pose now. Hold it loosely, then press Enter.\n");
-    while (keys_.next() != '\n') {}
+    while (keys_.next() != '\n') {
+    }
     for (int i = 0; i < int(servos.size()); i++) {
       drive(i, pulses_[i][0]);
       usleep(100000);
@@ -143,8 +145,10 @@ int main(int argc, char** argv) {
   std::string port;
   bool fine = false;
   for (int i = 1; i < argc; i++) {
-    if (argv[i][0] == '/') port = argv[i];
-    else fine = true;
+    if (argv[i][0] == '/')
+      port = argv[i];
+    else
+      fine = true;
   }
   Calibrator calibrator(port);
   fine ? calibrator.fine() : calibrator.rough();

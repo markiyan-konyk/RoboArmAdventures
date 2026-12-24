@@ -23,7 +23,8 @@ class Webcam {
  public:
   Webcam(double side, double up) {
     const double target[3] = {kLook[0], 0, kLook[1]}, vertical[3] = {0, 0, 1};
-    const double eye[3] = {target[0] + kFar * std::cos(up) * std::cos(side), kFar * std::cos(up) * std::sin(side), target[2] + kFar * std::sin(up)};
+    const double eye[3] = {target[0] + kFar * std::cos(up) * std::cos(side), kFar * std::cos(up) * std::sin(side),
+                           target[2] + kFar * std::sin(up)};
     mju_copy3(eye_, eye);
     mju_sub3(view_ + 6, target, eye);
     mju_normalize3(view_ + 6);
@@ -57,8 +58,10 @@ int main(int argc, char** argv) {
   std::vector<int> breaks;
   for (const std::string& word : arm.args) {
     const auto joint = std::find(std::begin(kNames), std::end(kNames), word);
-    if (joint != std::end(kNames)) breaks.push_back(int(joint - kNames));
-    else goals = std::stoi(word);
+    if (joint != std::end(kNames))
+      breaks.push_back(int(joint - kNames));
+    else
+      goals = std::stoi(word);
   }
   const double side = std::uniform_real_distribution<>(-0.8, 0.8)(random), up = std::uniform_real_distribution<>(0.3, 0.9)(random);
   const Webcam webcam(side, up);
@@ -73,8 +76,7 @@ int main(int argc, char** argv) {
     std::normal_distribution<> away(0, 0.5);
     while (true) {
       Joints q = kHome;
-      for (int j = 0; j < 6; j++)
-        q[j] = arm.broken[j] ? arm.data->qpos[j] : std::clamp(q[j] + away(random), kLowest[j], kHighest[j]);
+      for (int j = 0; j < 6; j++) q[j] = arm.broken[j] ? arm.data->qpos[j] : std::clamp(q[j] + away(random), kLowest[j], kHighest[j]);
       const auto place = ik.forward(q).position;
       if (place[2] < 0.06 || place[0] < 0.05) continue;
       if (!arm.real()) arm.marks = {{place, place, 0.007, {0.9f, 0.2f, 0.2f, 1}}};
@@ -101,7 +103,8 @@ int main(int argc, char** argv) {
       if (line >> what >> h[0] >> h[1] >> g[0] >> g[1] && what == "touch") hand = h, goal = g, unseen = 0;
     }
     if (unseen < 5) {
-      std::vector<float> x = {float(hand[0]), float(hand[1]), float(goal[0]), float(goal[1]), float(goal[0] - hand[0]), float(goal[1] - hand[1])};
+      std::vector<float> x = {float(hand[0]), float(hand[1]),           float(goal[0]),
+                              float(goal[1]), float(goal[0] - hand[0]), float(goal[1] - hand[1])};
       for (int j = 0; j < 6; j++) x.push_back(command[j] - kHome[j]);
       x.insert(x.end(), action.begin(), action.end());
       x.push_back(std::min(step, kAttempt) / float(kAttempt));

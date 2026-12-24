@@ -144,9 +144,10 @@ def watch(options):
             allowed = ((reach > 0.075) & (reach < 0.155) & (x > 0)).reshape(frame.shape[:2])
         cubes = list(network.find(camera, frame) if network else find(camera, frame, allowed))
         link.tell("cubes", *(word for cube in cubes for word in cube[:4]))
-        for colour, x, y, yaw, shape in cubes:
+        for colour, x, y, _, shape in cubes:
             cv2.polylines(frame, [shape.astype(int)], True, (255, 255, 255), 2)
-            cv2.putText(frame, f"{colour} {x * 1000:.0f} {y * 1000:.0f}", shape[0, 0].astype(int) + (0, 40), 0, 0.5, (40, 40, 40), 1, cv2.LINE_AA)
+            label = f"{colour} {x * 1000:.0f} {y * 1000:.0f}"
+            cv2.putText(frame, label, shape[0, 0].astype(int) + (0, 40), 0, 0.5, (40, 40, 40), 1, cv2.LINE_AA)
 
 
 if __name__ == "__main__":

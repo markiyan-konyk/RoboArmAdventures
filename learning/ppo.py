@@ -68,6 +68,9 @@ def train(env, agent, minutes, report, horizon=16, epochs=3, batches=4, gamma=0.
 
         # Learns faster while the policy moves slowly, and the other way round.
         kl, group = sum(kls) / len(kls), optimiser.param_groups[0]
-        group["lr"] = min(1e-3, group["lr"] * 1.5) if kl < target_kl / 2 else max(1e-5, group["lr"] / 1.5) if kl > target_kl * 2 else group["lr"]
+        if kl < target_kl / 2:
+            group["lr"] = min(1e-3, group["lr"] * 1.5)
+        elif kl > target_kl * 2:
+            group["lr"] = max(1e-5, group["lr"] / 1.5)
         step += len(S)
         report(step, time.time() - start, agent, torch.stack(R).mean().item())

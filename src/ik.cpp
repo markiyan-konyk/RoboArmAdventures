@@ -4,8 +4,8 @@
 #include <cmath>
 
 namespace {
-constexpr int kAxes = 6;             // the gripper doesn't move the hand
-constexpr double kArmLength = 0.1;   // metres that one radian of tilt is worth
+constexpr int kAxes = 6;            // the gripper doesn't move the hand
+constexpr double kArmLength = 0.1;  // metres that one radian of tilt is worth
 constexpr double kDamping = 1e-3;
 }  // namespace
 
@@ -14,8 +14,7 @@ Pose above_table(double x, double y, double z, double yaw) {
   return {{x, y, z}, {0, -s, c, 0, c, s, -1, 0, 0}};
 }
 
-Ik::Ik(const mjModel* model, const char* site)
-    : model_(model), data_(mj_makeData(model)), site_(mj_name2id(model, mjOBJ_SITE, site)) {}
+Ik::Ik(const mjModel* model, const char* site) : model_(model), data_(mj_makeData(model)), site_(mj_name2id(model, mjOBJ_SITE, site)) {}
 
 Pose Ik::forward(const Joints& q) {
   std::copy(q.begin(), q.end(), data_->qpos);
@@ -89,7 +88,8 @@ bool Ik::solve(const Pose& goal, Joints& q, bool any_roll) {
   const double base = std::clamp(std::atan2(goal.position[1], goal.position[0]), kLowest[0], kHighest[0]) / kDeg, grip = q[6];
   Joints best = q;
   double least = 1e9;
-  for (Joints guess : {q, degrees({base, 60, -60, 0, -80, 0, 0}), degrees({base, 110, -90, 0, -40, 0, 0}), degrees({base, 40, -20, 0, 0, 0, 0})}) {
+  for (Joints guess :
+       {q, degrees({base, 60, -60, 0, -80, 0, 0}), degrees({base, 110, -90, 0, -40, 0, 0}), degrees({base, 40, -20, 0, 0, 0, 0})}) {
     guess[6] = grip;
     for (int i = 0; i < 100; i++)
       if (step(goal, guess, any_roll, kDamping)) {

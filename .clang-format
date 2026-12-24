@@ -1,0 +1,6 @@
+BasedOnStyle: Google
+ColumnLimit: 140
+DerivePointerAlignment: false
+AllowShortFunctionsOnASingleLine: Inline
+AllowShortLoopsOnASingleLine: true
+SortIncludes: Never

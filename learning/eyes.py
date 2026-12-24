@@ -33,7 +33,8 @@ class Eyes(nn.Module):
         x = self.look(pictures.float() / 127.5 - 1)
         n, _, h, w = x.shape
         map = self.map(x).flatten(1).softmax(1).view(n, h, w)
-        across, down = (map.sum(1) * torch.linspace(0.5 / w, 1 - 0.5 / w, w)).sum(1), (map.sum(2) * torch.linspace(0.5 / h, 1 - 0.5 / h, h)).sum(1)
+        across = (map.sum(1) * torch.linspace(0.5 / w, 1 - 0.5 / w, w)).sum(1)
+        down = (map.sum(2) * torch.linspace(0.5 / h, 1 - 0.5 / h, h)).sum(1)
         ahead, left = FAR - down * SPAN * HEIGHT / WIDTH, LEFT - across * SPAN
         nudge, turn, doubt = self.tell((x * map[:, None]).sum((2, 3))).split([2, 2, 1], 1)
         return torch.stack([ahead, left], 1) + 0.002 * nudge, turn, 0.001 + 0.03 * torch.sigmoid(doubt[:, 0])
@@ -60,7 +61,9 @@ def judge(eyes, pictures, places, turns):
     away = 1000 * (found - places).norm(dim=1)
     twist = torch.atan2(turn[:, 1] * turns[:, 0] - turn[:, 0] * turns[:, 1], (turn * turns).sum(1)).abs() / 4 * 180 / math.pi
     sure = doubt < 0.004
-    return f"{away.median():.1f} mm and {twist.median():.1f}° off, {(away < 5).float().mean():.0%} within 5 mm. Sure about {sure.float().mean():.0%}, of those {(away[sure] < 5).float().mean():.1%} are"
+    near = (away < 5).float()
+    return (f"{away.median():.1f} mm and {twist.median():.1f}° off, {near.mean():.0%} within 5 mm. "
+            f"Sure about {sure.float().mean():.0%}, of those {near[sure].mean():.1%} are")
 
 
 def main():
